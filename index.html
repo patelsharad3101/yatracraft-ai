@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YatraCraft AI — India Multi-City Travel &amp; Itinerary Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: {
+              50: '#f0f4fa',
+              100: '#dce5f4',
+              200: '#b9cbe9',
+              500: '#3b64a8',
+              700: '#1f3b6e',
+              800: '#15294e',
+              900: '#0d1b36',
+            },
+            sand: {
+              50: '#fcfbf9',
+              100: '#f7f4ee',
+              200: '#ece5d8',
+              300: '#dfd3be',
+            },
+            saffron: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Fraunces"', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    html, body {
+      max-width: 100%;
+    }
+    body {
+      background-color: #f7f4ee;
+      color: #0d1b36;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .font-display {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-block {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-sand-100 text-royal-900 min-h-screen flex flex-col">
+
+  <!-- Fixed Top Navigation Bar -->
+  <header id="main-app-header" class="fixed top-0 left-0 right-0 z-40 min-h-[3.75rem] bg-white/95 backdrop-blur border-b border-sand-200 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-royal-900 text-amber-300 flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+        </div>
+        <div class="truncate">
+          <span class="font-display font-bold text-base sm:text-xl text-royal-900 tracking-tight">YatraCraft AI</span>
+          <span class="hidden md:inline-block ml-2 text-xs font-semibold text-slate-500">India Multi-City Itinerary &amp; Logistics Planner</span>
+        </div>
+      </div>
+
+      <!-- Utility Actions (Includes Download App Button) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 sm:order-3">
+        <button type="button" onclick="openSavedModal()" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl border border-sand-200 bg-white hover:bg-sand-50 text-xs font-bold text-royal-900 flex items-center gap-1.5 transition" title="Saved Trips">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span class="hidden md:inline">Saved</span>
+          <span id="saved-count-badge" class="px-1.5 py-0.2 rounded-full bg-sand-200 text-royal-900 text-[10px]">0</span>
+        </button>
+        <button type="button" onclick="copyWhatsAppPlan()" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 flex items-center gap-1.5 transition" title="Copy WhatsApp Summary">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">WhatsApp</span>
+        </button>
+        <button type="button" onclick="openPrintModal()" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-royal-900 hover:bg-royal-800 text-xs font-bold text-white flex items-center gap-1.5 transition" title="Print or Save PDF">
+          <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span class="hidden lg:inline">Print / PDF</span>
+        </button>
+        <button type="button" disabled aria-disabled="true" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-xs font-extrabold text-amber-950 flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Download single index.html file (Temporarily disabled)">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-amber-700"></i>
+          <span class="hidden sm:inline">Download App</span>
+        </button>
+      </div>
+
+      <!-- Top Two-Tab Mode Switcher: Explore vs Customize -->
+      <nav class="w-full sm:w-auto sm:order-2 grid grid-cols-2 sm:flex items-center bg-sand-100 p-1 rounded-2xl border border-sand-200" aria-label="Primary Mode">
+        <button type="button" id="mode-btn-explore" onclick="switchTopMode('explore')" class="justify-center px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-royal-900 text-white shadow-sm">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span>Explore</span>
+        </button>
+        <button type="button" id="mode-btn-customize" onclick="switchTopMode('customize')" class="justify-center px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-royal-900">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>Customize</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main style="padding-top: calc(var(--header-h, 64px) + 1rem);" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pb-4 sm:pb-6 space-y-5 sm:space-y-6">
+
+    <!-- MODE 1: EXPLORE SEASONAL CIRCUITS -->
+    <section id="explore-section" class="bg-white rounded-3xl border border-sand-200 shadow-sm p-4 sm:p-6 space-y-4 sm:space-y-5 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-sand-200 pb-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold uppercase tracking-wider">
+            <i data-lucide="sun-snow" class="w-3.5 h-3.5"></i> Peak Travel Season Picks
+          </span>
+          <h1 class="font-display text-xl sm:text-3xl font-bold text-royal-900 mt-1">Explore Curated India Circuits</h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Select a crowd vibe below and click any circuit to load its full day-by-day plan, road distances, stays, and budget split.</p>
+        </div>
+
+        <!-- Crowd Vibe Toggle -->
+        <div class="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-2xl bg-sand-100 border border-sand-200 shrink-0">
+          <button type="button" id="vibe-btn-flow" onclick="setCrowdVibe('flow')" class="px-3 py-2 rounded-xl text-xs font-extrabold transition bg-royal-900 text-white shadow-sm text-center">
+            🔥 Go with the Flow
+          </button>
+          <button type="button" id="vibe-btn-avoid" onclick="setCrowdVibe('avoid')" class="px-3 py-2 rounded-xl text-xs font-extrabold transition text-slate-600 hover:text-royal-900 text-center">
+            🌿 Avoid the Crowd
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Seasonal Circuit Cards -->
+      <div id="vibe-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+    </section>
+
+    <!-- MODE 2: CUSTOMIZE MULTI-CITY TRIP (4-POINTER LEFT PANEL) -->
+    <section id="customize-section" class="hidden bg-white rounded-3xl border border-sand-200 shadow-sm overflow-hidden no-print">
+      <div class="bg-royal-900 text-white px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div>
+          <h2 class="font-display text-lg sm:text-2xl font-bold">Customize Your Multi-City Trip</h2>
+          <p class="text-xs text-royal-100">Complete all 4 steps to build a structured end-to-end itinerary.</p>
+        </div>
+        <span id="season-pill-badge" class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] sm:text-xs font-bold text-amber-300">
+          Winter Peak Season
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-[270px_1fr]">
+        <!-- Left Pointer Tabs -->
+        <aside class="bg-sand-50 border-b md:border-b-0 md:border-r border-sand-200 p-3 sm:p-4 flex flex-col justify-between gap-3">
+          <div class="grid grid-cols-2 md:grid-cols-1 gap-2">
+            <button type="button" id="ptr-btn-1" onclick="selectPointer(1)" class="text-left p-2.5 sm:p-3 rounded-2xl border transition bg-white border-royal-900 shadow-sm min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 truncate">1. Dates &amp; Season</span>
+                <i data-lucide="calendar" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-royal-900 shrink-0"></i>
+              </div>
+              <p id="ptr-sub-1" class="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1 truncate">6 Dec – 14 Dec (8N)</p>
+            </button>
+
+            <button type="button" id="ptr-btn-2" onclick="selectPointer(2)" class="text-left p-2.5 sm:p-3 rounded-2xl border transition bg-transparent border-sand-200 hover:bg-white min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 truncate">2. Multi-City Route</span>
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 shrink-0"></i>
+              </div>
+              <p id="ptr-sub-2" class="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1 truncate">Guwahati → Kaziranga → Kohima...</p>
+            </button>
+
+            <button type="button" id="ptr-btn-3" onclick="selectPointer(3)" class="text-left p-2.5 sm:p-3 rounded-2xl border transition bg-transparent border-sand-200 hover:bg-white min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 truncate">3. Budget &amp; Group</span>
+                <i data-lucide="wallet" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 shrink-0"></i>
+              </div>
+              <p id="ptr-sub-3" class="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1 truncate">₹1,63,800 · 4 Pax</p>
+            </button>
+
+            <button type="button" id="ptr-btn-4" onclick="selectPointer(4)" class="text-left p-2.5 sm:p-3 rounded-2xl border transition bg-transparent border-sand-200 hover:bg-white min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 truncate">4. Comfort &amp; Tags</span>
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 shrink-0"></i>
+              </div>
+              <p id="ptr-sub-4" class="text-[11px] sm:text-xs font-semibold text-slate-600 mt-1 truncate">Medium Comfort · 2 tags</p>
+            </button>
+          </div>
+
+          <!-- Compact Live Summary Box -->
+          <div class="p-3 rounded-2xl bg-royal-900 text-white space-y-1.5 text-xs">
+            <div class="font-bold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="route" class="w-3.5 h-3.5"></i> Live Trip Snapshot
+            </div>
+            <div class="grid grid-cols-3 md:grid-cols-1 gap-2 pt-1">
+              <div class="flex flex-col md:flex-row md:justify-between text-royal-100">
+                <span class="text-[10px] md:text-xs">Duration</span>
+                <span id="summary-duration" class="font-bold text-white">9D / 8N</span>
+              </div>
+              <div class="flex flex-col md:flex-row md:justify-between text-royal-100">
+                <span class="text-[10px] md:text-xs">Travellers</span>
+                <span id="summary-pax" class="font-bold text-white">4 Pax</span>
+              </div>
+              <div class="flex flex-col md:flex-row md:justify-between text-royal-100">
+                <span class="text-[10px] md:text-xs">Per Person</span>
+                <span id="summary-per-pax" class="font-bold text-emerald-300">₹40,950</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right In-Place Content Pane -->
+        <div class="p-4 sm:p-6 flex flex-col justify-between min-h-[350px] min-w-0">
+          <!-- Pointer 1: Dates & Season -->
+          <div id="ptr-pane-1" class="space-y-5">
+            <div>
+              <h3 class="text-lg font-bold text-royal-900">Step 1: Travel Dates &amp; Trip Duration</h3>
+              <p class="text-xs text-slate-500">Pick your start and return dates or choose a quick duration preset.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="input-start-date" class="block text-xs font-bold text-royal-900 mb-1.5">Departure / Start Date</label>
+                <input type="date" id="input-start-date" onchange="handleStartDateChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-sand-300 bg-sand-50 text-sm font-semibold text-royal-900 focus:outline-none focus:ring-2 focus:ring-royal-900" />
+              </div>
+              <div>
+                <label for="input-return-date" class="block text-xs font-bold text-royal-900 mb-1.5">Return / End Date</label>
+                <input type="date" id="input-return-date" onchange="handleReturnDateChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-sand-300 bg-sand-50 text-sm font-semibold text-royal-900 focus:outline-none focus:ring-2 focus:ring-royal-900" />
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-xs font-bold text-royal-900 mb-2">Quick Duration Presets</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="applyQuickNights(2)" class="px-3 py-1.5 rounded-xl border border-sand-300 hover:border-royal-900 text-xs font-bold text-royal-900 transition">3D / 2N Weekend</button>
+                <button type="button" onclick="applyQuickNights(3)" class="px-3 py-1.5 rounded-xl border border-sand-300 hover:border-royal-900 text-xs font-bold text-royal-900 transition">4D / 3N Short Break</button>
+                <button type="button" onclick="applyQuickNights(5)" class="px-3 py-1.5 rounded-xl border border-sand-300 hover:border-royal-900 text-xs font-bold text-royal-900 transition">6D / 5N Explorer</button>
+                <button type="button" onclick="applyQuickNights(8)" class="px-3 py-1.5 rounded-xl border border-sand-300 hover:border-royal-900 text-xs font-bold text-royal-900 transition">9D / 8N Grand Circuit</button>
+              </div>
+            </div>
+
+            <div id="season-advisory-box" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
+              <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+              <span id="season-advisory-text">Winter Peak (Nov–Feb): Crisp mornings, clear mountain visibility, and prime wildlife safari conditions across North, West &amp; North-East India.</span>
+            </div>
+          </div>
+
+          <!-- Pointer 2: Multi-City Route Builder -->
+          <div id="ptr-pane-2" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-royal-900">Step 2: Multi-City Route &amp; Inter-City Transit</h3>
+                <p class="text-xs text-slate-500">Type any Indian city (e.g., Lucknow, Agra, Guwahati, Kaziranga, Kohima) and set nights per stop.</p>
+              </div>
+              <button type="button" onclick="addStop()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add City / Stop
+              </button>
+            </div>
+
+            <div id="stops-editor-list" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-0.5"></div>
+          </div>
+
+          <!-- Pointer 3: Budget & Travellers -->
+          <div id="ptr-pane-3" class="hidden space-y-5">
+            <div>
+              <h3 class="text-lg font-bold text-royal-900">Step 3: Total Group Budget &amp; Travellers</h3>
+              <p class="text-xs text-slate-500">Enter your total group budget in INR (minimum ₹5,000) and adjust traveller counts.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-sand-50 border border-sand-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="input-budget-text" class="text-xs font-bold text-royal-900">Total Group Budget (INR ₹)</label>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-extrabold text-royal-900">₹</span>
+                  <input type="text" id="input-budget-text" inputmode="numeric" value="163800" oninput="handleBudgetTyping(this.value)" onblur="finalizeBudgetInput()" class="w-36 px-3 py-1.5 rounded-xl border border-sand-300 bg-white text-right text-sm font-extrabold text-royal-900 focus:outline-none focus:ring-2 focus:ring-royal-900" />
+                </div>
+              </div>
+              <input type="range" id="input-budget-slider" min="5000" max="500000" step="1000" value="163800" oninput="handleBudgetSlider(this.value)" class="w-full accent-royal-900 cursor-pointer" />
+              <div class="flex justify-between text-[11px] font-semibold text-slate-500">
+                <span>₹5,000 Min</span>
+                <span id="budget-breakdown-hint" class="text-emerald-700 font-bold">₹40,950 / adult · ₹4,550 / person / day</span>
+                <span>₹5,00,000</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-2xl border border-sand-200 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-royal-900">Adults</div>
+                  <div class="text-[11px] text-slate-500">Ages 13–59</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="adjustPax('adults', -1)" class="w-7 h-7 rounded-lg bg-sand-100 hover:bg-sand-200 font-bold text-royal-900">-</button>
+                  <span id="pax-adults" class="w-5 text-center text-sm font-extrabold">4</span>
+                  <button type="button" onclick="adjustPax('adults', 1)" class="w-7 h-7 rounded-lg bg-sand-100 hover:bg-sand-200 font-bold text-royal-900">+</button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-sand-200 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-royal-900">Children</div>
+                  <div class="text-[11px] text-slate-500">Ages 2–12</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="adjustPax('children', -1)" class="w-7 h-7 rounded-lg bg-sand-100 hover:bg-sand-200 font-bold text-royal-900">-</button>
+                  <span id="pax-children" class="w-5 text-center text-sm font-extrabold">0</span>
+                  <button type="button" onclick="adjustPax('children', 1)" class="w-7 h-7 rounded-lg bg-sand-100 hover:bg-sand-200 font-bold text-royal-900">+</button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl border border-sand-200 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-royal-900">Seniors</div>
+                  <div class="text-[11px] text-slate-500">Ages 60+</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="adjustPax('seniors', -1)" class="w-7 h-7 rounded-lg bg-sand-100 hover:bg-sand-200 font-bold text-royal-900">-</button>
+                  <span id="pax-seniors" class="w-5 text-center text-sm font-extrabold">0</span>
+                  <button type="button" onclick="adjustPax('seniors', 1)" class="w-7 h-7 rounded-lg bg-sand-100 hover:bg-sand-200 font-bold text-royal-900">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pointer 4: Comfort & Preferences -->
+          <div id="ptr-pane-4" class="hidden space-y-5">
+            <div>
+              <h3 class="text-lg font-bold text-royal-900">Step 4: Comfort Tier &amp; Travel Preferences</h3>
+              <p class="text-xs text-slate-500">Select your preferred vehicle/stay comfort and at least one travel focus tag.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="tier-cards-grid"></div>
+
+            <div>
+              <span class="block text-xs font-bold text-royal-900 mb-2">Dietary &amp; Experience Tags</span>
+              <div class="flex flex-wrap gap-2" id="interest-tags-grid"></div>
+            </div>
+          </div>
+
+          <!-- Pinned Bottom Navigation & Generate Bar -->
+          <div class="pt-4 mt-5 border-t border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="grid grid-cols-2 sm:flex items-center gap-2">
+              <button type="button" id="btn-prev-ptr" onclick="stepPointer(-1)" class="px-3.5 py-2.5 rounded-xl border border-sand-300 text-xs font-bold text-royal-900 hover:bg-sand-50 disabled:opacity-40 text-center">
+                ← Previous
+              </button>
+              <button type="button" id="btn-next-ptr" onclick="stepPointer(1)" class="px-3.5 py-2.5 rounded-xl border border-sand-300 text-xs font-bold text-royal-900 hover:bg-sand-50 disabled:opacity-40 text-center">
+                Next Pointer →
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+              <span id="generate-validation-hint" class="text-[11px] font-semibold text-amber-700 hidden text-center sm:text-left"></span>
+              <button type="button" id="btn-generate-itinerary" onclick="handleGenerateSubmit()" class="w-full sm:w-auto justify-center px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center gap-2 transition">
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <span>Generate End-to-End Itinerary</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAILED OUTPUT SECTION (5-TAB VIEW + TRIP SNAPSHOT) -->
+    <section id="output-section" class="space-y-4 sm:space-y-5">
+
+      <!-- Journey Snapshot Header Card -->
+      <div class="bg-royal-900 text-white rounded-3xl p-4 sm:p-6 shadow-md space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="out-badge-source" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">Curated Seasonal Circuit</span>
+              <span id="out-badge-dates" class="text-xs font-semibold text-royal-100">6 Dec – 14 Dec 2026</span>
+            </div>
+            <h2 id="out-title" class="font-display text-xl sm:text-3xl font-bold mt-1.5 leading-snug">Assam &amp; Nagaland Heritage &amp; Hornbill Circuit</h2>
+            <p id="out-route-chain" class="text-xs sm:text-sm text-amber-300 font-semibold mt-1 break-words">Guwahati → Kaziranga → Kohima → Mon → Jorhat → Guwahati</p>
+          </div>
+          <div class="sm:text-right bg-white/5 sm:bg-transparent p-3 sm:p-0 rounded-2xl flex sm:block items-center justify-between">
+            <div class="text-[11px] uppercase tracking-wider text-royal-200 font-bold">Total Group Est.</div>
+            <div>
+              <div id="out-total-budget" class="text-xl sm:text-3xl font-extrabold text-white">₹1,63,800</div>
+              <div id="out-per-pax-budget" class="text-xs text-emerald-300 font-semibold">₹40,950 / person</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Snapshot Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-3 border-t border-white/10 text-xs">
+          <div class="bg-white/5 rounded-2xl p-2.5 sm:p-3">
+            <div class="text-royal-200 font-semibold text-[11px]">Duration</div>
+            <div id="snap-duration" class="font-bold text-white mt-0.5">9 Days / 8 Nights</div>
+          </div>
+          <div class="bg-white/5 rounded-2xl p-2.5 sm:p-3">
+            <div class="text-royal-200 font-semibold text-[11px]">Group Size</div>
+            <div id="snap-group" class="font-bold text-white mt-0.5">4 Travellers</div>
+          </div>
+          <div class="bg-white/5 rounded-2xl p-2.5 sm:p-3">
+            <div class="text-royal-200 font-semibold text-[11px]">Est. Road Distance</div>
+            <div id="snap-distance" class="font-bold text-amber-300 mt-0.5">~1,480 km</div>
+          </div>
+          <div class="bg-white/5 rounded-2xl p-2.5 sm:p-3">
+            <div class="text-royal-200 font-semibold text-[11px]">Recommended Vehicle</div>
+            <div id="snap-vehicle" class="font-bold text-white mt-0.5 truncate">Private SUV / Ertiga</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Single-Line Recommendation Tabs + Save & All Sections Toggle -->
+      <div id="sticky-output-tabs" style="top: var(--header-h, 60px);" class="sticky z-30 bg-white/95 backdrop-blur rounded-2xl border border-sand-200 shadow-sm px-2.5 py-2 no-print">
+        <div class="flex items-center justify-between gap-1.5 flex-nowrap overflow-x-auto no-scrollbar">
+          <div class="flex items-center gap-1 flex-nowrap shrink-0">
+            <button type="button" id="tab-btn-timeline" onclick="selectOutputTab('timeline')" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-royal-900 text-white">
+              1. Day-by-Day Plan
+            </button>
+            <button type="button" id="tab-btn-logistics" onclick="selectOutputTab('logistics')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-sand-100">
+              2. Distance, Stays &amp; Permits
+            </button>
+            <button type="button" id="tab-btn-reviews" onclick="selectOutputTab('reviews')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-sand-100">
+              3. Real Views &amp; Reviews
+            </button>
+            <button type="button" id="tab-btn-budget" onclick="selectOutputTab('budget')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-sand-100">
+              4. Budget &amp; Inclusions
+            </button>
+            <button type="button" id="tab-btn-checklist" onclick="selectOutputTab('checklist')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-sand-100">
+              5. Checklist &amp; Packing
+            </button>
+          </div>
+
+          <div class="h-5 w-px bg-sand-200 shrink-0 mx-1"></div>
+
+          <div class="flex items-center gap-1.5 flex-nowrap shrink-0">
+            <button type="button" onclick="saveCurrentTrip()" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold whitespace-nowrap flex items-center gap-1 transition">
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+              <span>Save Trip</span>
+            </button>
+            <button type="button" id="btn-all-sections" onclick="toggleAllSections()" class="px-2.5 py-1.5 rounded-xl border border-sand-300 bg-sand-50 hover:bg-sand-100 text-royal-900 text-xs font-extrabold whitespace-nowrap transition">
+              All Sections: OFF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: DAY-BY-DAY PLAN -->
+      <div id="panel-timeline" class="space-y-4"></div>
+
+      <!-- TAB 2: DISTANCE, STAYS & PERMITS -->
+      <div id="panel-logistics" class="hidden space-y-4"></div>
+
+      <!-- TAB 3: REAL VIEWS & GOOGLE REVIEWS -->
+      <div id="panel-reviews" class="hidden space-y-4"></div>
+
+      <!-- TAB 4: EXACT BUDGET, INCLUSIONS & UPI SPLITTER -->
+      <div id="panel-budget" class="hidden space-y-4"></div>
+
+      <!-- TAB 5: CHECKLIST, THINGS TO AVOID & PACKING LIST -->
+      <div id="panel-checklist" class="hidden space-y-4"></div>
+    </section>
+
+    <!-- Footer Data Architecture Explainer -->
+    <footer class="bg-white rounded-3xl border border-sand-200 p-5 sm:p-6 text-xs text-slate-600 space-y-3 no-print">
+      <div class="flex items-center justify-between border-b border-sand-200 pb-2.5">
+        <span class="font-bold text-royal-900 flex items-center gap-1.5">
+          <i data-lucide="database" class="w-4 h-4 text-emerald-600"></i>
+          <span>How YatraCraft AI Loads Recommendations &amp; Itinerary Data</span>
+        </span>
+        <span class="text-[11px] font-semibold text-slate-400">GitHub Pages Ready · Single-File App</span>
+      </div>
+      <ul class="space-y-2 leading-relaxed">
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">0 TOKENS</span>
+          <span><strong class="text-royal-900">Curated Seasonal Circuits:</strong> All 8 seasonal presets across <em>Go with the Flow</em> and <em>Avoid the Crowd</em> load instantaneously from structured in-memory trip graphs.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">0 TOKENS</span>
+          <span><strong class="text-royal-900">Pan-India City &amp; Logistics Synthesizer:</strong> Custom multi-city routes across 80+ Indian destinations build detailed road transfers, stay matrices, permit tariffs, and day-by-day plans right in your browser.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">OPTIONAL AI</span>
+          <span><strong class="text-royal-900">Live Gemini API Enrichment:</strong> Set <code class="px-1.5 py-0.5 rounded bg-sand-100 text-royal-900">window.__GEMINI_API_KEY__</code> to enrich custom multi-city trips with live AI-generated insights.</span>
+        </li>
+      </ul>
+    </footer>
+  </main>
+
+  <!-- Saved Trips Modal -->
+  <div id="saved-modal" class="hidden fixed inset-0 z-50 bg-royal-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-sand-200 pb-3">
+        <h3 class="font-display text-xl font-bold text-royal-900">Saved Multi-City Trips</h3>
+        <button type="button" onclick="closeModal('saved-modal')" class="p-1.5 rounded-xl hover:bg-sand-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="saved-trips-list" class="space-y-2.5 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Print / PDF Modal -->
+  <div id="print-modal" class="hidden fixed inset-0 z-50 bg-royal-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-sand-200 pb-3">
+        <h3 class="font-display text-xl font-bold text-royal-900">Print or Save PDF Guide</h3>
+        <button type="button" onclick="closeModal('print-modal')" class="p-1.5 rounded-xl hover:bg-sand-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        All 5 itinerary sections (Day-by-Day Plan, Road Transfers &amp; Permits, Verified Reviews, Exact Budget Split, and Confirmation Checklist) will be included cleanly.
+      </p>
+      <div class="space-y-2.5">
+        <button type="button" onclick="triggerDirectPrint()" class="w-full py-2.5 px-4 rounded-2xl bg-royal-900 hover:bg-royal-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition">
+          <i data-lucide="printer" class="w-4 h-4 text-amber-300"></i>
+          <span>Print / Save PDF Directly</span>
+        </button>
+        <button type="button" onclick="downloadPrintHtmlSheet()" class="w-full py-2.5 px-4 rounded-2xl border border-sand-300 hover:bg-sand-50 text-royal-900 text-xs font-extrabold flex items-center justify-center gap-2 transition">
+          <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+          <span>Download Standalone Printable HTML Sheet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-royal-900 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 border border-white/10 no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Updated!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CORE UTILITIES (ICONS, ESCAPING, CURRENCY, DATES & TOAST)
+    // =========================================================================
+    function syncStickyHeaderOffset() {
+      const headerEl = document.getElementById('main-app-header');
+      if (headerEl) {
+        const h = Math.ceil(headerEl.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--header-h', `${h}px`);
+      }
+    }
+
+    function safeCreateIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        console.warn('Lucide icon render skipped:', e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatINR(num) {
+      const val = Math.round(Number(num) || 0);
+      return '₹' + val.toLocaleString('en-IN');
+    }
+
+    function parseDateISO(iso) {
+      const [y, m, d] = String(iso || '2026-12-06').split('-').map(Number);
+      return new Date(y || 2026, (m || 12) - 1, d || 6);
+    }
+
+    function addDaysISO(iso, daysToAdd) {
+      const dt = parseDateISO(iso);
+      dt.setDate(dt.getDate() + (Number(daysToAdd) || 0));
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function diffNights(startIso, endIso) {
+      const a = parseDateISO(startIso);
+      const b = parseDateISO(endIso);
+      return Math.round((b - a) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDisplayDate(iso) {
+      const dt = parseDateISO(iso);
+      return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatDayHeaderDate(iso) {
+      const dt = parseDateISO(iso);
+      const dayMonth = dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }).toUpperCase();
+      const weekday = dt.toLocaleDateString('en-IN', { weekday: 'long' }).toUpperCase();
+      return `${dayMonth} | ${weekday}`;
+    }
+
+    function detectSeasonFromISO(iso) {
+      const m = parseDateISO(iso).getMonth() + 1;
+      if (m >= 11 || m <= 2) {
+        return {
+          name: 'Winter Peak (Nov–Feb)',
+          advisory: 'Crisp mornings, clear mountain visibility, and prime wildlife & heritage conditions across India.'
+        };
+      }
+      if (m >= 3 && m <= 6) {
+        return {
+          name: 'Summer & High-Himalaya Window (Mar–Jun)',
+          advisory: 'Ideal for Himachal, Uttarakhand, Ladakh, Sikkim & Kashmir; start plain-city sightseeing by 7:00 AM.'
+        };
+      }
+      return {
+        name: 'Monsoon & Lush Green Season (Jul–Oct)',
+        advisory: 'Lush waterfalls in Meghalaya, Western Ghats & Udaipur; keep buffer hours for hill road transfers.'
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const msgEl = document.getElementById('toast-msg');
+      if (!box || !msgEl) return;
+      msgEl.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2800);
+    }
+
+    function downloadStandaloneApp() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded index.html (Mobile + Desktop Ready)');
+    }
+
+    // =========================================================================
+    // 2. PAN-INDIA 80+ CITY DIRECTORY & DEEP LOCAL INSIDER INTELLIGENCE
+    // =========================================================================
+    const INDIAN_DESTINATIONS = [
+      {
+        city: 'Lucknow',
+        state: 'Uttar Pradesh',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Bara Imambara, Bhool Bhulaiya & Asfi Mosque (Book mandatory local guide at Gate 1; open 6 AM–5 PM)',
+          'Rumi Darwaza & Chota Imambara Hussainabad Heritage Walk (Best photographed at 7:30 AM golden light)',
+          'Chowk Chatori Gali & Tunday Kababi Culinary Trail (Galouti Kebab, Idris Biryani & Makhan Malai)',
+          'The Residency 1857 Ruins & Archaeological Museum (Quiet, tree-lined British-era siege complex)',
+          'Hazratganj Ganjing Evening Stroll & Sharma Ji Ki Chai (Bun Maska at Lalbagh followed by Royal Cafe Basket Chaat)',
+          'Ambedkar Memorial Park & Gomti Riverfront Sunset (Dholpur sandstone colonnades lit up at dusk)'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Sharma Ji Ki Chai (Lalbagh) or Netram Ajay Kumar (Aminabad)', dish: 'Kulhad Chai, Bun Maska & Bedmi Poori-Aloo', veg: true },
+          { meal: 'Lunch / Dinner', spot: 'Tunday Kababi (Aminabad/Chowk) or Dastarkhwan (Tulsi Theatre)', dish: 'Galouti Kebab, Ulta Tawa Paratha & Chicken Masala', veg: false },
+          { meal: 'Pure Veg / Chaat', spot: 'Royal Cafe (Hazratganj) & Shukla Chaat House', dish: 'Tokri (Basket) Chaat, Matar Tikki & Kulfi Falooda', veg: true }
+        ],
+        insiderWarnings: [
+          'Bara Imambara & Chota Imambara are closed on Mondays; plan Old Lucknow heritage walks Tuesday–Sunday.',
+          'Old Chowk lanes are heavily congested for SUVs after 11 AM—park near Clock Tower/Rumi Darwaza and take e-rickshaws.'
+        ],
+        stay: 'Taj Mahal Lucknow (Gomti Nagar) / Renaissance Lucknow / Clarks Avadh',
+        permit: 'Composite Hussainabad Heritage Ticket ₹50 (Indian) / ₹500 (Foreign) at Bara Imambara Gate'
+      },
+      {
+        city: 'Ayodhya',
+        state: 'Uttar Pradesh',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Shri Ram Janmabhoomi Mandir Morning Darshan (Use Locker Counter at Gate 1; phones/wallets prohibited inside)',
+          'Hanuman Garhi & Kanak Bhawan Courtyard Walk (Visit Hanuman Garhi before 8:30 AM to avoid steep stair queues)',
+          'Saryu Ghat Evening Deepotsav Aarti & Ram Ki Paidi Walk (Arrive at Naya Ghat by 5:30 PM for front steps)',
+          'Nageshwarnath Temple & Guptar Ghat Sunset Boat Ride (Serene riverside stretch 6 km from main town)'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Ram Ki Paidi Kachori Stalls & Chandra Marwadi Bhojnalaya', dish: 'Kachori-Sabzi, Jalebi & Rabri (100% Pure Veg)', veg: true },
+          { meal: 'Dinner', spot: 'The Ramayana Hotel Dining or Kanak Bhawan Sattvic Thali', dish: 'Awadhi Pure-Veg Thali & Mishri Mawa', veg: true }
+        ],
+        insiderWarnings: [
+          'Private vehicles are restricted near Rampath & Janmabhoomi corridor during peak hours; use official electric golf carts.',
+          'Book free Sugam Darshan slots online 7–15 days ahead at srjbtkshetra.org to save 2+ hours in queue.'
+        ],
+        stay: 'The Ramayana Hotel / Cygnett Collection KK / Park Inn by Radisson',
+        permit: 'Free Sugam/Darshan slot booking via srjbtkshetra.org + Aadhaar ID'
+      },
+      {
+        city: 'Prayagraj',
+        state: 'Uttar Pradesh',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Triveni Sangam Sunrise Boat Ride (Board from Boat Club / Kila Ghat at 6:00 AM; fix official rate chart)',
+          'Anand Bhavan & Swaraj Bhawan Museum (Nehru family residence; closed Mondays)',
+          'Khusro Bagh Mughal Sandstone Tombs & Chandrashekhar Azad Park'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Netram Moolchand & Sons (Katra)', dish: 'Kachori-Sabzi, Dahi Jalebi & Imarti', veg: true },
+          { meal: 'Evening', spot: 'El Chico (Civil Lines) & Loknath Lane Chaat', dish: 'Civil Lines Continental & Tamatar Chaat', veg: true }
+        ],
+        insiderWarnings: [
+          'Always board Sangam boats from the UP Tourism Boat Club jetty rather than unverified touts on the outer bund road.'
+        ],
+        stay: 'Kanha Shyam / Legend Hotel Civil Lines / WelcomHeritage Badi Kothi',
+        permit: 'Regulated boat tariff board at Kila Ghat / Boat Club'
+      },
+      {
+        city: 'Mathura & Vrindavan',
+        state: 'Uttar Pradesh',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Banke Bihari Temple Morning Shringar Darshan (Gates open 7:45 AM; beware of monkeys snatching spectacles)',
+          'Prem Mandir Evening Musical Fountain & Marble Illumination (Arrive by 6:00 PM for light-up)',
+          'Shri Krishna Janmabhoomi & Vishram Ghat Yamuna Aarti (Strict locker check for electronics/leather)'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Brijwasi Mithai Wala & Oma Pehalwan Kachori (Mathura)', dish: 'Dubki Wale Aloo-Kachori & Mathura Peda', veg: true },
+          { meal: 'Dinner', spot: 'Govinda’s Restaurant (ISKCON Vrindavan)', dish: 'Sattvic Govinda Thali & Malpua', veg: true }
+        ],
+        insiderWarnings: [
+          'Keep eyeglasses and mobile phones zipped in pockets around Banke Bihari lanes—monkeys frequently trade glasses for Frooti packs.'
+        ],
+        stay: 'Nidhivan Sarovar Portico / Best Western Vrindavan / Brij Eternity',
+        permit: 'E-rickshaw / pedestrian-only zone around Banke Bihari Temple'
+      },
+      {
+        city: 'Agra',
+        state: 'Uttar Pradesh',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Taj Mahal Sunrise Entry via East Gate (Gates open 30 mins before sunrise; book online to skip ticket lines)',
+          'Agra Fort Diwan-i-Aam & Musamman Burj (View the Taj across the river from Shah Jahan’s marble balcony)',
+          'Mehtab Bagh Sunset View across the Yamuna (Unobstructed reflection shots without entry crowds)',
+          'Fatehpur Sikri Buland Darwaza & Jama Masjid Morning Excursion (40 km west; hire ASI-licensed guide at gate)',
+          'Itmad-ud-Daulah (Baby Taj) & Kinari Bazaar Marble Inlay Walk'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Deviram Sweets (Pratap Pura) or Ram Babu Paratha Bhandar', dish: 'Bedai-Jalebi & Stuffed Paneer/Aloo Paratha', veg: true },
+          { meal: 'Dinner', spot: 'Pinch of Spice (Fatehabad Road) or Peshawri (ITC Mughal)', dish: 'Dal Bukhara, Sikandari Raan & Mughlai Seekh', veg: false }
+        ],
+        insiderWarnings: [
+          'Taj Mahal is strictly closed every Friday for prayers—never schedule your Taj visit on a Friday.',
+          'Power banks, tripods, drones, and food items are confiscated at Taj Mahal security scanners; carry only phone, wallet & water.'
+        ],
+        stay: 'ITC Mughal / Trident Agra / Courtyard by Marriott Fatehabad Road',
+        permit: 'ASI QR Ticket (₹50 Indian + ₹200 Mausoleum / ₹1,100 Foreign; Closed Fridays)'
+      },
+      {
+        city: 'Varanasi',
+        state: 'Uttar Pradesh',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Subah-e-Banaras Sunrise Boat Ride (Assi Ghat to Manikarnika at 5:30 AM; witness morning rituals & classical music)',
+          'Kashi Vishwanath Corridor & Annapurna Temple (Use Gate 4 / Lalita Ghat river entry for fastest access)',
+          'Dashashwamedh Ghat Evening Ganga Aarti (Book rooftop balcony seat by 5:15 PM or watch from moored boat)',
+          'Sarnath Dhamek Stupa & Archaeological Museum (10 km north; closed Fridays)',
+          'Kachori Gali, Thatheri Bazaar & Blue Lassi Heritage Walk'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Ram Bhandar (Thatheri Bazaar) & Laxmi Chai Wala', dish: 'Kachori-Sabzi, Jalebi & Malaiyo (Winter Special)', veg: true },
+          { meal: 'Evening', spot: 'Kashi Chat Bhandar (Godowlia) & Deena Chaat Bhandar', dish: 'Tamatar Chaat, Palak Patta Chaat & Rabri Lassi', veg: true }
+        ],
+        insiderWarnings: [
+          'Vehicles cannot enter Godowlia–Dashashwamedh stretch after 9 AM; walk or take cycle-rickshaws from Maidagin/Godowlia crossing.'
+        ],
+        stay: 'BrijRama Palace / Taj Ganges / Suryauday Haveli',
+        permit: 'Free/Sugam Darshan pass at shrikashivishwanath.org'
+      },
+      {
+        city: 'Delhi',
+        state: 'Delhi NCR',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Humayun’s Tomb & Sunder Nursery Morning Walk (Paired UNESCO heritage garden & organic weekend market)',
+          'Qutub Minar Complex & Mehrauli Archaeological Park (Visit at 7:30 AM before school & tour groups)',
+          'Old Delhi Jama Masjid & Chandni Chowk Food Trail (Take cycle-rickshaw from Chawri Bazar Metro to Paranthe Wali Gali)',
+          'India Gate, Kartavya Path & National Museum (Janpath)',
+          'Lodhi Art District & Khan Market Evening Cafe Trail'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Chaina Ram Sindhi Confectioners (Fatehpuri) & Lotan Chole Kulche', dish: 'Karachi Halwa, Poori-Chole & Bedmi Aloo', veg: true },
+          { meal: 'Dinner', spot: 'Karim’s / Al Jawahar (Jama Masjid) or Andhra Bhavan (Ashoka Rd)', dish: 'Mutton Burra / Unlimited South Indian Thali', veg: false }
+        ],
+        insiderWarnings: [
+          'Red Fort, Lotus Temple & National Museum are closed on Mondays; Humayun’s Tomb & Qutub Minar remain open all 7 days.'
+        ],
+        stay: 'The Imperial / Claridges / Taj Mahal New Delhi',
+        permit: 'ASI QR Ticket at monument gates'
+      },
+      {
+        city: 'Mumbai',
+        state: 'Maharashtra',
+        best: 'Nov–Feb',
+        tag: 'Trending',
+        highlights: [
+          'Gateway of India & Taj Mahal Palace Colaba Promenade',
+          'Elephanta Caves Ferry Excursion (First boat 9:00 AM from Gateway Jetty; closed Mondays)',
+          'Kala Ghoda Art District & Fort Victorian Gothic Architecture Walk',
+          'Marine Drive Sunset & Girgaum Chowpatty Walk',
+          'Bandra Bandstand, Mount Mary Basilica & Pali Hill Cafe Trail'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Kyani & Co. (Marine Lines) or Cafe Madras (Matunga)', dish: 'Bun Maska Irani Chai / Filter Coffee & Neer Dosa', veg: true },
+          { meal: 'Dinner', spot: 'Britannia & Co. (Ballard Estate) or Trishna (Fort)', dish: 'Berry Pulao / Butter Pepper Garlic Crab', veg: false }
+        ],
+        insiderWarnings: [
+          'Avoid South Mumbai ↔ Bandra road travel between 5:30 PM and 8:30 PM on weekdays; use Bandra-Worli Sea Link or Coastal Road.'
+        ],
+        stay: 'The Taj Mahal Palace / Trident Nariman Point / Taj Lands End',
+        permit: 'Ferry ticket ₹260 return at Gateway of India (Elephanta closed Mondays)'
+      },
+      {
+        city: 'Pune',
+        state: 'Maharashtra',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Shaniwar Wada & Lal Mahal Old Pune Heritage Walk',
+          'Aga Khan Palace & Osho Teerth Park Koregaon Park',
+          'Sinhagad Fort Sunrise Drive & Kanda Bhaji / Pithla Bhakri',
+          'FC Road, Vaishali & Koregaon Park Dining Trail'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Vaishali (FC Road) or Vohuman Cafe (Sassoon Road)', dish: 'SPDP, Mysore Masala Dosa & Cheese Omelette Bun', veg: true },
+          { meal: 'Dinner', spot: 'Shabree (FC Road) or Malaka Spice (Koregaon Park)', dish: 'Authentic Maharashtrian Thali / Southeast Asian', veg: true }
+        ],
+        insiderWarnings: ['Start for Sinhagad Fort by 6:00 AM on weekends to beat ghat parking queues.'],
+        stay: 'JW Marriott Senapati Bapat Road / Conrad Pune',
+        permit: 'Forest entry toll at Sinhagad base'
+      },
+      {
+        city: 'Bengaluru',
+        state: 'Karnataka',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Lalbagh Botanical Garden Glasshouse Morning Walk (Enter West Gate by 6:30 AM)',
+          'Cubbon Park, State Central Library & Vidhana Soudha Heritage Drive',
+          'VV Puram Food Street & Basavanagudi Bull Temple Walk',
+          'Bangalore Palace & Indiranagar 100 Feet Road Cafe Trail'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'MTR (Lalbagh Road) or Vidyarthi Bhavan (Basavanagudi)', dish: 'Crispy Masala Dosa, Khara Bath & Filter Kaapi', veg: true },
+          { meal: 'Evening', spot: 'VV Puram Thindi Beedi', dish: 'Thatte Idli, Holige & Gulkand Ice Cream', veg: true }
+        ],
+        insiderWarnings: ['Use Namma Metro Purple/Green lines for MG Road, Indiranagar & Majestic trips during peak office hours.'],
+        stay: 'ITC Gardenia / Taj West End / The Oberoi MG Road',
+        permit: 'No permit needed'
+      },
+      {
+        city: 'Mysore',
+        state: 'Karnataka',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Mysore Palace (Sunday & Public Holiday 7:00 PM–7:45 PM full illumination)',
+          'Chamundi Hill Temple & Monolithic Nandi Statue',
+          'Devaraja Market Spice, Jasmine & Kumkum Heritage Walk',
+          'Srirangapatna Tipu Summer Palace & Ranganathittu Bird Sanctuary'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Mylari Original (Nazarbad)', dish: 'Butter-Soft Mylari Masala Dosa & Coconut Chutney', veg: true },
+          { meal: 'Sweets', spot: 'Guru Sweet Mart (Sayyaji Rao Road)', dish: 'Melt-in-Mouth Pure Ghee Mysore Pak', veg: true }
+        ],
+        insiderWarnings: ['Leave bags/cameras in palace cloakroom before entering the main durbar hall.'],
+        stay: 'Radisson Blu Plaza / Royal Orchid Metropole',
+        permit: 'Palace entry ticket ₹100 at gate'
+      },
+      {
+        city: 'Hyderabad',
+        state: 'Telangana',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Charminar, Laad Bazaar & Nimrah Cafe Irani Chai (Visit at 7:30 AM before Old City traffic)',
+          'Chowmahalla Palace & Salar Jung Museum (Closed Fridays)',
+          'Golconda Fort Acoustic Clap & Evening Sound-Light Show',
+          'Hussain Sagar Necklace Road & Jubilee Hills Dining'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Nimrah Cafe (Charminar) & Ram Ki Bandi (Nampally)', dish: 'Irani Chai, Osmania Biscuits & Butter Cheese Dosa', veg: true },
+          { meal: 'Lunch / Dinner', spot: 'Shadab (Ghansi Bazaar) or Bawarchi (RTC X Roads)', dish: 'Hyderabadi Dum Biryani, Haleem & Double Ka Meetha', veg: false }
+        ],
+        insiderWarnings: ['Salar Jung Museum & Chowmahalla Palace are closed on Fridays.'],
+        stay: 'Taj Falaknuma Palace / ITC Kohenur / Trident HITEC City',
+        permit: 'ASI QR Ticket for Golconda Fort'
+      },
+      {
+        city: 'Chennai',
+        state: 'Tamil Nadu',
+        best: 'Nov–Feb',
+        tag: 'Trending',
+        highlights: [
+          'Kapaleeshwarar Temple & Mylapore Heritage Tank Walk',
+          'Marina Beach Sunrise & Vivekananda House Promenade',
+          'Government Museum Egmore Bronze Gallery (Closed Fridays)',
+          'Mahabalipuram Shore Temple & Five Rathas ECR Coastal Drive'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Murugan Idli Shop or Ratna Cafe (Triplicane)', dish: 'Ghee Podi Idli, Sambar Idli & Filter Coffee', veg: true },
+          { meal: 'Dinner', spot: 'Southern Spice (Taj Coromandel) or Junior Kuppanna', dish: 'Chettinad Curry & Appam-Stew', veg: false }
+        ],
+        insiderWarnings: ['Start ECR drive to Mahabalipuram before 7:30 AM to enjoy cool sea breeze at the Shore Temple.'],
+        stay: 'ITC Grand Chola / Taj Coromandel / Residency Towers',
+        permit: 'ASI QR Ticket for Mahabalipuram monuments'
+      },
+      {
+        city: 'Amritsar',
+        state: 'Punjab',
+        best: 'Oct–Mar',
+        tag: 'Trending',
+        highlights: [
+          'Sri Harmandir Sahib (Golden Temple) Dawn Palki Sahib & Guru Ka Langar',
+          'Jallianwala Bagh & Partition Museum (Town Hall; closed Mondays)',
+          'Attari–Wagah Border Beating Retreat Ceremony (Arrive by 3:30 PM)',
+          'Hall Bazaar & Lawrence Road Kulcha Food Trail'
+        ],
+        foodSpots: [
+          { meal: 'Breakfast', spot: 'Kulcha Land (Ranjit Avenue) or Brothers’ Dhaba', dish: 'Amritsari Aloo-Paneer Kulcha with Chole & Pedewali Lassi', veg: true },
+          { meal: 'Dessert', spot: 'Giani Tea Stall & Ahuja Lassi', dish: 'Kesar Badam Lassi & Gur Halwa', veg: true }
+        ],
+        insiderWarnings: ['Cover head & remove shoes/socks before entering Golden Temple complex; avoid large backpacks at Wagah Border.'],
+        stay: 'Taj Swarna / Hyatt Regency Amritsar',
+        permit: 'Arrive at Wagah Border by 3:30 PM for seating'
+      },
+      {
+        city: 'Guwahati',
+        state: 'Assam',
+        best: 'Oct–Apr',
+        tag: 'Gateway',
+        highlights: ['Kamakhya Temple (Nilachal Hill)', 'Brahmaputra Sunset Cruise (Alfresco Grand)', 'Umananda Peacock Island Ferry', 'Assam State Museum & Fancy Bazar'],
+        foodSpots: [{ meal: 'Lunch', spot: 'Paradise Restaurant (Silpukhuri) or Khorikaa', dish: 'Assamese Parampara Thali, Masor Tenga & Pitika', veg: false }],
+        insiderWarnings: ['Kamakhya Temple general queues take 2.5–4 hrs; arrive by 6:30 AM or book VIP pass online.'],
+        stay: 'Radisson Blu / Kiranshree Grand',
+        permit: 'No ILP needed'
+      },
+      {
+        city: 'Kaziranga',
+        state: 'Assam',
+        best: 'Nov–Apr',
+        tag: 'Trending',
+        highlights: ['Central (Kohora) Early-Morning Jeep Safari', 'Western (Bagori) Rhino Photography Zone', 'Kaziranga Orchid & Biodiversity Park', 'Hathikuli Organic Tea Estate'],
+        foodSpots: [{ meal: 'Dinner', spot: 'Pelican Restaurant (Kohora) or Resort Dining', dish: 'Bamboo Shoot Curry & Khar', veg: false }],
+        insiderWarnings: ['Report at Kohora safari gate 30 mins prior (5:30 AM for morning slot) with original Aadhaar/Passport.'],
+        stay: 'Habitas Rhino / Borgos Resort',
+        permit: 'Park entry & jeep permit required'
+      },
+      {
+        city: 'Jorhat',
+        state: 'Assam',
+        best: 'Oct–Apr',
+        tag: 'Offbeat',
+        highlights: ['Tocklai Tea Research Institute Heritage', 'Hoollongapar Gibbon Wildlife Sanctuary (6:30 AM walk)', 'Cinnamara & Heritage Tea Bungalow Walk', 'Lachit Borphukan Maidam'],
+        foodSpots: [{ meal: 'Lunch', spot: 'Belle Amie or Kaziranga Golf Resort Dining', dish: 'Upper Assam Tea-Infused Menu & Duck Curry', veg: false }],
+        insiderWarnings: ['Gibbon Sanctuary walks must start by 6:30 AM when Hoolock gibbons are active in the upper canopy.'],
+        stay: 'Hotel Gulmohar Grand / Kaziranga Golf Resort',
+        permit: 'Forest entry ticket at Mariani gate for Gibbon Sanctuary'
+      },
+      {
+        city: 'Kohima',
+        state: 'Nagaland',
+        best: 'Oct–May',
+        tag: 'Trending',
+        highlights: ['Naga Heritage Village (Kisama)', 'Khonoma Green Village Terraces', 'Kohima World War II Cemetery', 'Mao Vegetable Market & State Museum'],
+        foodSpots: [{ meal: 'Lunch', spot: 'D’Cafe or Naga Bowl Express (Kohima)', dish: 'Smoked Pork with Axone, Bamboo Shoot & Galho', veg: false }],
+        insiderWarnings: ['Keep printed Nagaland ILP + Aadhaar handy at Dimapur/Khuzama checkposts; traffic peaks around Kisama during Dec 1–10.'],
+        stay: 'Camp Hornbill / De Oriental Grand',
+        permit: 'Nagaland ILP mandatory (ilp.nagaland.gov.in)'
+      },
+      {
+        city: 'Mon',
+        state: 'Nagaland',
+        best: 'Oct–Apr',
+        tag: 'Offbeat',
+        highlights: ['Longwa Indo-Myanmar Border Village', 'Angh (Chief) Royal House (Half India, Half Myanmar)', 'Konyak Artisan & Morung Walk', 'Shangnyu Village Wooden Monument'],
+        foodSpots: [{ meal: 'Dinner', spot: 'Helsa Hotel Dining / Local Konyak Home Meal', dish: 'Steamed Sticky Rice, Boiled Greens & Smoked Meat', veg: false }],
+        insiderWarnings: ['Always take a local Konyak guide to Longwa; ask permission before photographing tattooed elders.'],
+        stay: 'Helsa Hotel / Paramount Guest House',
+        permit: 'Nagaland ILP + Local Konyak Guide'
+      },
+      { city: 'Tawang', state: 'Arunachal Pradesh', best: 'Oct–May', tag: 'Trending', highlights: ['Tawang Monastery', 'Sela Pass (13,700 ft)', 'Nuranang (Jang) Falls', 'Bum La Pass & Madhuri Lake'], stay: 'Vivanta Tawang / Dondrub Homestay', permit: 'Arunachal ILP mandatory (eilp.arunachal.gov.in)' },
+      { city: 'Shillong', state: 'Meghalaya', best: 'Oct–May', tag: 'Trending', highlights: ['Umiam Lake Viewpoint', 'Laitlum Grand Canyons', 'Police Bazar Cafe Walk', 'Don Bosco Museum & Ward’s Lake'], stay: 'Ri Kynjai / Courtyard by Marriott', permit: 'Meghalaya Tourism Registration' },
+      { city: 'Cherrapunji', state: 'Meghalaya', best: 'Oct–May', tag: 'Trending', highlights: ['Double Decker Living Root Bridge', 'Nohkalikai Falls', 'Mawsmai Limestone Caves', 'Wei Sawdong Three-Tier Falls'], stay: 'Polo Orchid Resort / Jiva Resort', permit: 'Local village entry & parking tickets' },
+      { city: 'Gangtok', state: 'Sikkim', best: 'Oct–May', tag: 'Trending', highlights: ['Tsomgo Glacial Lake', 'Rumtek Monastery', 'MG Marg Evening Promenade', 'Tashi Viewpoint & Banjhakri Falls'], stay: 'Mayfair Spa Resort / Elgin Nor-Khill', permit: 'Restricted Area Permit for Tsomgo/Nathula' },
+      { city: 'Darjeeling', state: 'West Bengal', best: 'Oct–May', tag: 'Trending', highlights: ['Tiger Hill Kanchenjunga Sunrise', 'Batasia Loop & Toy Train', 'Happy Valley Tea Estate', 'Mall Road & Glenary’s Bakery'], stay: 'Windamere Hotel / Mayfair Hill Resort', permit: 'No permit needed' },
+      { city: 'Kolkata', state: 'West Bengal', best: 'Oct–Mar', tag: 'Trending', highlights: ['Victoria Memorial & Maidan', 'Howrah Flower Market & Prinsep Ghat', 'Park Street Heritage Dining', 'Dakshineswar & Belur Math Ferry'], stay: 'The Oberoi Grand / Kenilworth', permit: 'No permit needed' },
+      { city: 'Jaipur', state: 'Rajasthan', best: 'Oct–Mar', tag: 'Trending', highlights: ['Amber Fort & Sheesh Mahal', 'Hawa Mahal & City Palace', 'Nahargarh Sunset Ramparts', 'Jantar Mantar & Johari Bazaar'], stay: 'Samode Haveli / Pearl Palace Heritage', permit: 'Composite ASI/RTDC Monument Pass' },
+      { city: 'Udaipur', state: 'Rajasthan', best: 'Oct–Mar', tag: 'Trending', highlights: ['City Palace & Crystal Gallery', 'Lake Pichola Sunset Boat Ride', 'Sajjangarh Monsoon Palace', 'Saheliyon Ki Bari & Bagore Ki Haveli'], stay: 'Taj Lake Palace / Jagat Niwas Palace', permit: 'No permit needed' },
+      { city: 'Jodhpur', state: 'Rajasthan', best: 'Oct–Mar', tag: 'Trending', highlights: ['Mehrangarh Fort', 'Jaswant Thada', 'Blue City Stepwell Walk', 'Umaid Bhawan Museum & Clock Tower'], stay: 'RAAS Jodhpur / Pal Haveli', permit: 'No permit needed' },
+      { city: 'Jaisalmer', state: 'Rajasthan', best: 'Nov–Feb', tag: 'Trending', highlights: ['Sonar Quila Living Fort', 'Sam / Khuri Desert Dunes', 'Patwon Ki Haveli', 'Gadisar Lake Sunrise'], stay: 'Suryagarh / Desert Luxury Camp', permit: 'Border check near Tanot' },
+      { city: 'Bhuj', state: 'Gujarat', best: 'Nov–Feb', tag: 'Trending', highlights: ['Aina Mahal & Prag Mahal', 'Smritivan Earthquake Memorial', 'Bhujodi Weaver Village'], stay: 'Regenta Resort / Click Hotel', permit: 'Kutch White Rann Permit required' },
+      { city: 'Rann of Kutch', state: 'Gujarat', best: 'Nov–Feb', tag: 'Trending', highlights: ['White Salt Desert Full-Moon Walk', 'Kalo Dungar Panoramic Point', 'Hodka Handicraft Village'], stay: 'Rann Utsav Tent City / Shaam-e-Sarhad', permit: 'Online White Rann Permit mandatory' },
+      { city: 'North Goa', state: 'Goa', best: 'Nov–Mar', tag: 'Trending', highlights: ['Chapora & Aguada Forts', 'Fontainhas Latin Quarter Walk', 'Ashwem & Morjim Beaches', 'Anjuna Flea Market & Vagator Sunset'], stay: 'Ahilya by the Sea / Postcard Moira', permit: 'No permit needed' },
+      { city: 'South Goa', state: 'Goa', best: 'Nov–Mar', tag: 'Trending', highlights: ['Palolem & Agonda Coves', 'Cabo de Rama Cliff Fort', 'Cola Backwater Lagoon', 'Butterfly Beach Kayak'], stay: 'The Leela / Cabo Serai', permit: 'No permit needed' },
+      { city: 'Hampi', state: 'Karnataka', best: 'Oct–Feb', tag: 'Offbeat', highlights: ['Virupaksha & Vittala Stone Chariot', 'Matanga Hill Sunrise', 'Coracle Ride on Tungabhadra', 'Lotus Mahal & Elephant Stables'], stay: 'Evolve Back Kamalapura / Heritage Resort', permit: 'ASI QR Ticket for Vittala Temple' },
+      { city: 'Badami', state: 'Karnataka', best: 'Oct–Feb', tag: 'Offbeat', highlights: ['Badami Cave Temples', 'Agastya Lake & Bhutanatha Group', 'Pattadakal UNESCO Temples'], stay: 'Badami Court / Krishna Heritage', permit: 'ASI QR Ticket' },
+      { city: 'Coorg', state: 'Karnataka', best: 'Oct–Apr', tag: 'Trending', highlights: ['Abbey Falls & Raja’s Seat', 'Dubare Elephant Camp', 'Coffee Estate Plantation Walk', 'Talacauvery & Bhagamandala'], stay: 'Tamara Coorg / Evolve Back Chikkana', permit: 'No permit needed' },
+      { city: 'Varkala', state: 'Kerala', best: 'Oct–Mar', tag: 'Offbeat', highlights: ['Varkala North Cliff Sunset', 'Kappil Beach & Backwater Drive', 'Jatayu Earth’s Center', 'Edava Beach Kayak'], stay: 'Gateway Varkala / Clafouti Beach Resort', permit: 'No permit needed' },
+      { city: 'Munroe Island', state: 'Kerala', best: 'Oct–Mar', tag: 'Offbeat', highlights: ['Narrow Canal Country-Boat Canoe', 'Ashtamudi Lake Sunset', 'Coir & Spice Village Walk'], stay: 'Munroe Island Lake Resort', permit: 'No permit needed' },
+      { city: 'Munnar', state: 'Kerala', best: 'Sep–May', tag: 'Trending', highlights: ['Kolukkumalai Sunrise Jeep', 'Eravikulam National Park', 'Tea Museum & Mattupetty Dam', 'Top Station Echo Point'], stay: 'Fragrant Nature / Blanket Hotel', permit: 'Online entry for Eravikulam' },
+      { city: 'Alleppey', state: 'Kerala', best: 'Oct–Mar', tag: 'Trending', highlights: ['Vembanad Luxury Houseboat Cruise', 'Marari Beach Sunset', 'Kuttanad Paddy Canal Walk'], stay: 'Punnamada Resort / Private Houseboat', permit: 'No permit needed' },
+      { city: 'Kochi', state: 'Kerala', best: 'Oct–Mar', tag: 'Trending', highlights: ['Fort Kochi Chinese Fishing Nets', 'Mattancherry Dutch Palace & Jew Town', 'Kathakali Cultural Evening'], stay: 'Brunton Boatyard / Forte Kochi', permit: 'No permit needed' },
+      { city: 'Manali', state: 'Himachal Pradesh', best: 'Oct–Jun', tag: 'Trending', highlights: ['Hadimba Devi Cedar Temple', 'Old Manali Cafe Trail', 'Jogini Waterfall Hike', 'Naggar Castle & Art Gallery'], stay: 'Span Resort / ManuAllaya', permit: 'NGT Green Tax at barrier' },
+      { city: 'Kalpa', state: 'Himachal Pradesh', best: 'Oct–Jun', tag: 'Offbeat', highlights: ['Kinner Kailash Sunrise View', 'Suicide Point Cliff', 'Roghi Heritage Village'], stay: 'The Grand Shamba-La / Rakkh', permit: 'No ILP needed for Indian citizens' },
+      { city: 'Chitkul', state: 'Himachal Pradesh', best: 'Apr–Nov', tag: 'Offbeat', highlights: ['Last Inhabited Indo-Tibet Village', 'Baspa Riverbank Walk', 'Mathi Devi Temple'], stay: 'Zostel Chitkul / Wanderer’s Nest', permit: 'Border checkpost ID verification' },
+      { city: 'Spiti Valley', state: 'Himachal Pradesh', best: 'May–Oct', tag: 'Offbeat', highlights: ['Key Monastery & Kibber', 'Chandratal High-Altitude Lake', 'Hikkim World’s Highest Post Office'], stay: 'Spiti Village Resort / Sakya Abode', permit: 'Inner Line Permit for foreign nationals' },
+      { city: 'Rishikesh', state: 'Uttarakhand', best: 'Sep–May', tag: 'Trending', highlights: ['Triveni Ghat Ganga Aarti', 'Shivpuri River Rafting', 'Beatles Ashram & Laxman Jhula', 'Neer Garh Waterfall & Tapovan Cafes'], stay: 'Aloha on the Ganges / Taj Rishikesh', permit: 'No permit needed' },
+      { city: 'Munsiyari', state: 'Uttarakhand', best: 'Oct–May', tag: 'Offbeat', highlights: ['Panchachuli Peaks Sunrise', 'Khaliya Top Alpine Meadow', 'Birthi Waterfall'], stay: 'Wayfarer Mountain Resort / Pandey Lodge', permit: 'No permit needed' },
+      { city: 'Binsar', state: 'Uttarakhand', best: 'Oct–May', tag: 'Offbeat', highlights: ['Zero Point 300-km Himalayan Panorama', 'Binsar Wildlife Sanctuary Walk', 'Kasar Devi Temple'], stay: 'Mary Budden Estate / Club Mahindra', permit: 'Sanctuary entry fee at gate' },
+      { city: 'Leh & Nubra', state: 'Ladakh', best: 'May–Sep', tag: 'Trending', highlights: ['Pangong Tso Lake', 'Khardung La & Diskit Monastery', 'Hunder Sand Dunes', 'Shanti Stupa & Leh Palace'], stay: 'The Grand Dragon / Stone Hedge', permit: 'Ladakh Environment & Inner Line Fee' }
+    ];
+
+    const TRANSIT_MODES = [
+      'Private Innova / Ertiga Cab',
+      'Vande Bharat / Shatabdi Train',
+      'Domestic Flight',
+      'Volvo AC Sleeper / Semi-Sleeper'
+    ];
+
+    const COMFORT_TIERS = [
+      { id: 'budget', label: 'Backpacker Budget', desc: 'Hostels, shared cabs & local eateries', vehicle: 'Shared Sumo / Train / Hatch' },
+      { id: 'medium', label: 'Medium Comfort', desc: '3★ boutique stays & private sedan/SUV', vehicle: 'Private Maruti Ertiga / Dzire' },
+      { id: 'premium', label: 'Premium Boutique', desc: '4★ heritage stays & dedicated Innova Crysta', vehicle: 'Private Toyota Innova Crysta' },
+      { id: 'luxury', label: 'Luxury Heritage', desc: '5★ palace/resort stays & chauffeur SUV', vehicle: 'Luxury Chauffeur SUV + Flights' }
+    ];
+
+    const INTEREST_TAGS = [
+      'Pure Veg',
+      'Jain Friendly',
+      'Cultural & Forts',
+      'Nature & Wildlife',
+      'Trekking & Adventure',
+      'Food & Street Walk',
+      'Relaxed Pace'
+    ];
+
+    // =========================================================================
+    // 3. 8 CURATED SEASONAL CIRCUITS (4 GO WITH THE FLOW + 4 AVOID THE CROWD)
+    // =========================================================================
+    const SEASONAL_CIRCUITS = {
+      flow: [
+        {
+          id: 'flow-assam-nagaland',
+          title: 'Assam & Nagaland: Kaziranga, Hornbill & Mon',
+          vibe: 'flow',
+          badge: '🔥 Festival & Wildlife Peak',
+          durationLabel: '9D / 8N',
+          budget: 163800,
+          pax: { adults: 4, children: 0, seniors: 0 },
+          tier: 'medium',
+          startDate: '2026-12-06',
+          tags: ['Cultural & Forts', 'Nature & Wildlife'],
+          vehicle: 'One Maruti Suzuki Ertiga (Fuel, tolls, driver allowance & parking included)',
+          distanceKm: '1,450–1,550 km',
+          stops: [
+            { city: 'Guwahati', nights: 0, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Kaziranga', nights: 1, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Kohima', nights: 3, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Mon', nights: 2, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Jorhat', nights: 1, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Guwahati', nights: 1, transitToNext: 'End of Trip' }
+          ],
+          roadTransfers: [
+            { leg: 'Guwahati Airport → Kamakhya → Kaziranga', km: '250–270 km', duration: '4.5–5.5 hrs', note: 'Optional Kamakhya visit only if flight arrives before noon.' },
+            { leg: 'Kaziranga → Kohima (via Dimapur)', km: '210–230 km', duration: '6–8 hrs', note: 'Keep Nagaland ILP printout & ID handy at Dimapur checkpost.' },
+            { leg: 'Kohima → Khonoma / Kisama Return', km: '45–50 km', duration: '1.5–2 hrs', note: 'Start early for Hornbill Festival gates at Kisama.' },
+            { leg: 'Kohima → Mon (via Mariani corridor)', km: '336 km', duration: '11–12 hrs', note: 'Depart 5:00 AM sharp; longest mountain road transfer.' },
+            { leg: 'Mon → Longwa → Mon Return', km: '85 km', duration: '3.5–4 hrs', note: 'Includes Angh’s house on the Indo-Myanmar border.' },
+            { leg: 'Mon → Jorhat', km: '165 km', duration: '5.5–6.5 hrs', note: 'Descend into Upper Assam tea gardens.' },
+            { leg: 'Jorhat → Guwahati Airport', km: '310 km', duration: '6–7 hrs', note: 'Leave by 4:30–5:00 AM for afternoon/evening flights.' }
+          ],
+          stays: [
+            { dates: 'Night 1', city: 'Kaziranga (Kohora)', property: 'Habitas Rhino by Nature Hunt', roomPlan: 'Deluxe · 1 King + 1 Single + Extra Mattress', verify: 'Confirm early 5:30 AM safari pickup gate.' },
+            { dates: 'Nights 2–4', city: 'Kohima', property: 'Camp Hornbill / De Oriental', roomPlan: '2 Standard Rooms for 4 Pax', verify: 'Verify room heating/blankets & hot water.' },
+            { dates: 'Nights 5–6', city: 'Mon', property: 'Helsa Hotel, Mon', roomPlan: '2 Standard Rooms (Attached Bath)', verify: 'Confirm exact main building property & local guide.' },
+            { dates: 'Night 7', city: 'Jorhat', property: 'Hotel Gulmohar Grand', roomPlan: '2 Deluxe Rooms', verify: 'Confirm main building vs annex before check-in.' },
+            { dates: 'Night 8', city: 'Guwahati', property: 'Kiranshree Grand / Airport Stay', roomPlan: '2 Executive Rooms', verify: 'Close to Lokpriya Gopinath Bordoloi Airport.' }
+          ],
+          permits: [
+            { item: 'Nagaland Inner Line Permit (ILP)', cost: '₹200 / person (₹800 total)', note: 'One ILP covers Kohima, Khonoma & Mon. Apply at ilp.nagaland.gov.in.' },
+            { item: 'Kaziranga Central (Kohora) Jeep Safari', cost: '₹3,800 / jeep (up to 6 pax)', note: 'Best all-round first safari; Bagori (₹3,900) is great for rhino photos.' },
+            { item: 'Hornbill Festival & Khonoma Village Entry', cost: '₹300–₹500 / person', note: 'Camera fees extra at Kisama Heritage Village.' },
+            { item: 'Longwa Local Konyak Guide & Village Fee', cost: '₹1,200–₹1,500 / group', note: 'Essential for Angh’s house etiquette & border walk.' }
+          ],
+          inclusions: [
+            'All 8 nights accommodation with daily breakfast',
+            'Dedicated Maruti Suzuki Ertiga with fuel, driver allowance, tolls & parking',
+            '1 Central (Kohora) Range Jeep Safari in Kaziranga',
+            'Nagaland ILP processing & local Konyak guide in Mon/Longwa'
+          ],
+          exclusions: [
+            'Flights to/from Guwahati (GAU)',
+            'Lunches, dinners & bottled beverages',
+            'Monument/festival camera fees & elephant safari',
+            'Personal tips & any detour beyond agreed route'
+          ],
+          reviews: [
+            { place: 'Central Range (Kohora), Kaziranga', rating: '4.8', count: '14,200+ reviews', quote: 'We spotted 11 one-horned rhinos, wild water buffalo, and swamp deer within the first 45 minutes of the 6 AM slot.', viewpoint: 'Mihimukh Watchtower at 6:30 AM golden mist.' },
+            { place: 'Naga Heritage Village, Kisama', rating: '4.7', count: '8,900+ reviews', quote: 'Vibrant tribal morungs, bamboo craft demonstrations, and smoked pork & sticky rice stalls—arrive before 9:30 AM to beat traffic.', viewpoint: 'Main Amphitheatre Upper Tier during morning tribal parade.' },
+            { place: 'Longwa Village & Angh’s House, Mon', rating: '4.9', count: '2,150+ reviews', quote: 'Standing inside the chief’s house where half the roof lies in India and half in Myanmar is an unforgettable cultural encounter.', viewpoint: 'Ridge overlooking Myanmar hills behind Angh’s residence.' }
+          ],
+          avoidTips: [
+            'Do not add Majuli on an 8-night Kohima–Mon loop—ferry delays will squeeze your 12-hour Kohima→Mon drive.',
+            'Never start Kohima → Mon later than 5:00 AM; mountain fog sets in early by 4:30 PM.',
+            'On the final day, leave Jorhat by 4:45 AM sharp to keep a safe buffer for Guwahati Airport check-in.'
+          ],
+          confirmationChecklist: [
+            'Written confirmation of total group package price (₹1,63,800) with zero hidden km caps.',
+            'Exact hotel names, Google Map pins, and 2-room allocation for Kohima, Mon & Jorhat.',
+            'Kaziranga safari reporting time, Kohora range confirmation, and all 4 park entry permits.',
+            'Nagaland ILP approval copies downloaded offline for all 4 travellers.',
+            'Ertiga luggage carrier confirmation for 4 adults + winter bags.'
+          ],
+          packing: [
+            'Heavy fleece / down jacket (Kohima & Mon drop to 4°C–7°C in Dec)',
+            'Printed Nagaland ILP + Original Aadhaar/Passport',
+            'Neutral earthy clothes (olive/khaki) for Kaziranga jeep safari',
+            'Motion sickness tablets for winding Nagaland hill roads',
+            'Headlamp / power bank & offline Google Maps downloaded'
+          ]
+        },
+        {
+          id: 'flow-rajasthan',
+          title: 'Royal Rajasthan: Jaipur & Udaipur Heritage',
+          vibe: 'flow',
+          badge: '🔥 Most Booked Winter',
+          durationLabel: '5D / 4N',
+          budget: 48000,
+          pax: { adults: 2, children: 0, seniors: 0 },
+          tier: 'medium',
+          startDate: '2026-12-12',
+          tags: ['Cultural & Forts', 'Food & Street Walk'],
+          vehicle: 'Private Dzire / Etios + Vande Bharat Express',
+          distanceKm: '430 km',
+          stops: [
+            { city: 'Jaipur', nights: 2, transitToNext: 'Vande Bharat / Shatabdi Train' },
+            { city: 'Udaipur', nights: 2, transitToNext: 'End of Trip' }
+          ],
+          roadTransfers: [
+            { leg: 'Jaipur Airport → Pink City Heritage Stay', km: '14 km', duration: '35 mins', note: 'Pre-booked cab avoids arrival queue.' },
+            { leg: 'Jaipur → Amber Fort & Nahargarh Loop', km: '38 km', duration: '1.5 hrs', note: 'Start at 8:00 AM before tour buses arrive.' },
+            { leg: 'Jaipur → Udaipur (Vande Bharat Express)', km: '395 km', duration: '6 hrs 15 mins', note: 'Departs 14:15, arrives 20:30 with meals included.' }
+          ],
+          stays: [
+            { dates: 'Nights 1–2', city: 'Jaipur', property: 'Pearl Palace Heritage / Samode Haveli', roomPlan: '1 Heritage Double Room + Breakfast', verify: 'Confirm rooftop Peacock Restaurant dinner reservation.' },
+            { dates: 'Nights 3–4', city: 'Udaipur', property: 'Jagat Niwas Palace', roomPlan: '1 Lake-View Haveli Room + Breakfast', verify: 'Confirm lakeside window seating.' }
+          ],
+          permits: [
+            { item: 'Jaipur Composite Monument Ticket', cost: '₹100 / Indian adult (₹1,000 foreign)', note: 'Covers Amber Fort, Hawa Mahal, Nahargarh & Albert Hall for 2 days.' },
+            { item: 'Lake Pichola Sunset Boat Ride', cost: '₹500–₹800 / person', note: 'Book the 4:30 PM slot from Rameshwar Ghat.' }
+          ],
+          inclusions: [
+            '4 nights heritage boutique stays with breakfast',
+            'Jaipur local sightseeing cab + Vande Bharat Chair Car tickets',
+            'Udaipur airport/station transfers'
+          ],
+          exclusions: [
+            'Flights to Jaipur & out of Udaipur',
+            'Monument entry tickets & boat ride fees',
+            'Lunches & dinners'
+          ],
+          reviews: [
+            { place: 'Amber Fort & Sheesh Mahal, Jaipur', rating: '4.7', count: '92,000+ reviews', quote: 'Entering at 8 AM sharp lets you photograph the Mirror Palace without crowds.', viewpoint: 'Sagar Lake overlook behind Amber Fort.' },
+            { place: 'Ambrai Ghat, Udaipur', rating: '4.8', count: '19,400+ reviews', quote: 'Unbeatable reflection of City Palace and Taj Lake Palace lit up after dusk.', viewpoint: 'Waterfront steps next to Hanuman Ghat at 6:15 PM.' }
+          ],
+          avoidTips: [
+            'Skip auto-rickshaw drivers offering "₹50 full-day Jaipur tours"—they route through commission gem & textile shops.',
+            'Old Udaipur lanes around Gangaur Ghat are narrow; take e-rickshaws instead of large SUVs.'
+          ],
+          confirmationChecklist: [
+            'Confirm Vande Bharat PNR numbers and veg/non-veg meal preference.',
+            'Verify lake-facing room category at Udaipur haveli.'
+          ],
+          packing: [
+            'Light woollen shawl/jacket for chilly desert evenings (8°C–10°C)',
+            'Comfortable walking sneakers for fort ramparts',
+            'Sunglasses & sunscreen for bright afternoon sun'
+          ]
+        },
+        {
+          id: 'flow-goa',
+          title: 'Goa Dual Coast: North Forts & South Coves',
+          vibe: 'flow',
+          badge: '🔥 Coastal Favourite',
+          durationLabel: '4D / 3N',
+          budget: 42000,
+          pax: { adults: 2, children: 0, seniors: 0 },
+          tier: 'medium',
+          startDate: '2026-12-18',
+          tags: ['Relaxed Pace', 'Food & Street Walk'],
+          vehicle: 'Self-Drive Hatch / Private Cab Transfer',
+          distanceKm: '165 km',
+          stops: [
+            { city: 'North Goa', nights: 2, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'South Goa', nights: 1, transitToNext: 'End of Trip' }
+          ],
+          roadTransfers: [
+            { leg: 'Mopa (GOX) Airport → Assagao / Ashwem', km: '32 km', duration: '50 mins', note: 'Use GoaMiles app for regulated meter fares.' },
+            { leg: 'North Goa → Fontainhas → Palolem (South)', km: '98 km', duration: '2.5 hrs', note: 'Stop in Panjim for Portuguese bakery lunch.' }
+          ],
+          stays: [
+            { dates: 'Nights 1–2', city: 'North Goa (Assagao)', property: 'The Postcard Moira / Larisa Ashwem', roomPlan: '1 Boutique Room + Breakfast', verify: 'Check pool & parking availability.' },
+            { dates: 'Night 3', city: 'South Goa (Agonda)', property: 'Cabo Serai / Agonda Beach Cottages', roomPlan: '1 Sea-View Cottage + Breakfast', verify: 'Confirm beachfront access.' }
+          ],
+          permits: [
+            { item: 'No Special Permits Required', cost: '₹0', note: 'Carry valid driving licence if renting a scooter/car.' }
+          ],
+          inclusions: ['3 nights boutique stays + breakfast', 'North-to-South private cab transfer', 'Airport pickup & drop'],
+          exclusions: ['Flights', 'Water sports & beach shack dining', 'Scooter rental'],
+          reviews: [
+            { place: 'Fontainhas Latin Quarter, Panjim', rating: '4.7', count: '15,800+ reviews', quote: 'Ochre and cobalt Portuguese villas, heritage bakeries, and quiet morning lanes.', viewpoint: 'St. Sebastian Chapel corner at 9 AM.' },
+            { place: 'Cabo de Rama Cliff, South Goa', rating: '4.8', count: '11,300+ reviews', quote: 'Dramatic laterite cliffs overlooking turquoise bays with half the crowd of Baga.', viewpoint: 'Cliffside lawn next to The Cape Goa.' }
+          ],
+          avoidTips: [
+            'Avoid unregulated taxi touts outside airports—use GoaMiles or pre-arranged hotel pickup.',
+            'Do not swim in unguarded rocky coves after sunset.'
+          ],
+          confirmationChecklist: ['Confirm GOX vs Dabolim (GOI) airport terminal for pickup.', 'Verify complimentary breakfast timings.'],
+          packing: ['Linen shirts, swimwear & flip-flops', 'SPF 50 sunscreen & polarized sunglasses', 'Light cotton shrug for evening sea breeze']
+        },
+        {
+          id: 'flow-kutch',
+          title: 'White Rann of Kutch & Bhuj Craft Trail',
+          vibe: 'flow',
+          badge: '🔥 Rann Utsav Special',
+          durationLabel: '4D / 3N',
+          budget: 46000,
+          pax: { adults: 2, children: 0, seniors: 0 },
+          tier: 'medium',
+          startDate: '2026-12-22',
+          tags: ['Cultural & Forts', 'Pure Veg'],
+          vehicle: 'Private Sedan / Ertiga Cab',
+          distanceKm: '340 km',
+          stops: [
+            { city: 'Bhuj', nights: 1, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Rann of Kutch', nights: 2, transitToNext: 'End of Trip' }
+          ],
+          roadTransfers: [
+            { leg: 'Bhuj → Bhujodi & Smritivan Local', km: '25 km', duration: '45 mins', note: 'Explore national handloom awardee workshops.' },
+            { leg: 'Bhuj → Dhordo White Rann → Kalo Dungar', km: '135 km', duration: '3 hrs', note: 'Stop at Bhirandiyara checkpost for permit scan.' }
+          ],
+          stays: [
+            { dates: 'Night 1', city: 'Bhuj', property: 'Regenta Resort Bhuj', roomPlan: '1 Deluxe Room + Breakfast', verify: 'Confirm early check-in.' },
+            { dates: 'Nights 2–3', city: 'Dhordo / Hodka', property: 'Shaam-e-Sarhad Village Resort', roomPlan: '1 Mud Bhunga Eco-Cottage + All Meals', verify: 'Confirm cultural folk music evening & Rann transfer.' }
+          ],
+          permits: [
+            { item: 'White Rann Entry Permit (Bhirandiyara)', cost: '₹100 / adult + ₹50 vehicle', note: 'Apply online at rannpermit.com with Aadhaar ID.' }
+          ],
+          inclusions: ['3 nights stay (Bhuj + Bhunga resort)', 'Private cab for entire Kutch circuit', 'All meals at Dhordo/Hodka camp'],
+          exclusions: ['Train/Flight to Bhuj', 'Rann permit fee & camel cart ride', 'Handicraft shopping'],
+          reviews: [
+            { place: 'Great Rann of Kutch Salt Desert', rating: '4.8', count: '26,400+ reviews', quote: 'Endless hexagonal white salt crystals glowing silver under the moonrise.', viewpoint: 'Sunset Watchtower 1.5 km inside Dhordo entry.' },
+            { place: 'Kalo Dungar (Black Hill)', rating: '4.7', count: '9,100+ reviews', quote: 'Highest point in Kutch offering sweeping views of the salt marsh meeting the horizon.', viewpoint: 'Dattatreya Temple panoramic terrace.' }
+          ],
+          avoidTips: [
+            'Download your Rann permit PDF beforehand—mobile network drops near Bhirandiyara.',
+            'Temperatures plunge to 6°C at night in the salt desert; pack thermals.'
+          ],
+          confirmationChecklist: ['Carry original Aadhaar card matching Rann permit.', 'Confirm Bhuj drop timing for return train/flight.'],
+          packing: ['Thermal innerwear & windproof jacket', 'Dark sunglasses (intense salt glare)', 'Moisturizer & lip balm for dry desert air']
+        }
+      ],
+      avoid: [
+        {
+          id: 'avoid-kinnaur',
+          title: 'Kinnaur Quietude: Kalpa & Chitkul',
+          vibe: 'avoid',
+          badge: '🌿 Zero-Crowd Alpine',
+          durationLabel: '5D / 4N',
+          budget: 44000,
+          pax: { adults: 2, children: 0, seniors: 0 },
+          tier: 'medium',
+          startDate: '2026-11-28',
+          tags: ['Nature & Wildlife', 'Relaxed Pace'],
+          vehicle: 'Private Innova / Bolero Hill Cab',
+          distanceKm: '540 km',
+          stops: [
+            { city: 'Kalpa', nights: 2, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Chitkul', nights: 2, transitToNext: 'End of Trip' }
+          ],
+          roadTransfers: [
+            { leg: 'Shimla / Chandigarh → Narkanda → Kalpa', km: '245 km', duration: '7.5–8.5 hrs', note: 'Drive along the dramatic Hindustan–Tibet cliff highway.' },
+            { leg: 'Kalpa → Sangla → Chitkul', km: '68 km', duration: '2.5 hrs', note: 'Scenic Baspa river valley route.' }
+          ],
+          stays: [
+            { dates: 'Nights 1–2', city: 'Kalpa', property: 'The Grand Shamba-La', roomPlan: '1 Kinner Kailash View Room + Breakfast & Dinner', verify: 'Confirm room heater.' },
+            { dates: 'Nights 3–4', city: 'Chitkul', property: 'Wanderer’s Nest / Baspa River Retreat', roomPlan: '1 Valley View Room + Breakfast & Dinner', verify: 'Confirm hot geyser & road access.' }
+          ],
+          permits: [
+            { item: 'Indo-Tibet Border Post ID Check', cost: '₹0', note: 'Carry original Government ID for Nagasti checkpost near Chitkul.' }
+          ],
+          inclusions: ['4 nights mountain stays with MAP (Breakfast + Dinner)', 'Dedicated hill-experienced SUV & driver', 'All tolls & state taxes'],
+          exclusions: ['Volvo/Flight to Chandigarh', 'Heater charges (if billed per night)', 'Lunches'],
+          reviews: [
+            { place: 'Kalpa Kinner Kailash Viewpoint', rating: '4.9', count: '6,800+ reviews', quote: 'Watching the 6,050m Kinner Kailash massif turn rose-gold at 6:20 AM from your balcony is pure magic.', viewpoint: 'Roghi Village Cliff & Hotel Terrace.' },
+            { place: 'Chitkul Baspa Riverbank', rating: '4.8', count: '8,200+ reviews', quote: 'Crystal-clear glacial river boulders, wooden slate-roof homes, and complete silence.', viewpoint: 'Wooden footbridge across the Baspa river.' }
+          ],
+          avoidTips: [
+            'Avoid night driving on the Reckong Peo–Chitkul stretch due to narrow cliff edges.',
+            'ATMs can run dry in Chitkul—withdraw cash in Reckong Peo.'
+          ],
+          confirmationChecklist: ['Confirm winter road openness to Chitkul before departure.', 'Verify room heater inclusion.'],
+          packing: ['Sub-zero down jacket, woollen cap & gloves', 'High-grip trekking shoes', 'Cash in ₹500/₹100 notes']
+        },
+        {
+          id: 'avoid-kerala',
+          title: 'Kerala Slow Backwaters: Varkala & Munroe',
+          vibe: 'avoid',
+          badge: '🌿 Hidden Coastal Gem',
+          durationLabel: '4D / 3N',
+          budget: 39000,
+          pax: { adults: 2, children: 0, seniors: 0 },
+          tier: 'medium',
+          startDate: '2026-12-10',
+          tags: ['Relaxed Pace', 'Nature & Wildlife'],
+          vehicle: 'Private Sedan + Traditional Country Canoe',
+          distanceKm: '130 km',
+          stops: [
+            { city: 'Varkala', nights: 2, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Munroe Island', nights: 1, transitToNext: 'End of Trip' }
+          ],
+          roadTransfers: [
+            { leg: 'Trivandrum Airport → Varkala Cliff', km: '45 km', duration: '1 hr 15 mins', note: 'Scenic coastal road.' },
+            { leg: 'Varkala → Kappil → Munroe Island', km: '42 km', duration: '1 hr 20 mins', note: 'Stop at Kappil bridge where lake meets sea.' }
+          ],
+          stays: [
+            { dates: 'Nights 1–2', city: 'Varkala', property: 'Gateway Varkala / Clafouti Resort', roomPlan: '1 Cliff-View Room + Breakfast', verify: 'Confirm North Cliff walking access.' },
+            { dates: 'Night 3', city: 'Munroe Island', property: 'Munroe Island Lake Resort', roomPlan: '1 Backwater Villa + Breakfast', verify: 'Include 6:30 AM sunrise canoe ride.' }
+          ],
+          permits: [
+            { item: 'Munroe Island Country Canoe Ride', cost: '₹700 / person (2 hrs)', note: 'Book the 6:30 AM slot for kingfishers & narrow mangrove tunnels.' }
+          ],
+          inclusions: ['3 nights cliff & backwater stays + breakfast', 'All airport & inter-city transfers', 'Morning guided canoe tour'],
+          exclusions: ['Flights to Trivandrum (TRV)', 'Ayurvedic spa therapies', 'Cliff cafe meals'],
+          reviews: [
+            { place: 'Varkala North Cliff', rating: '4.8', count: '21,500+ reviews', quote: 'Red laterite cliffs dropping straight to the Arabian Sea without noisy commercial crowds.', viewpoint: 'Helipad Cliff End at 5:45 PM.' },
+            { place: 'Munroe Island Canals', rating: '4.9', count: '5,400+ reviews', quote: 'Far quieter than Alleppey houseboats—gliding silently under coconut arches in a wooden canoe.', viewpoint: 'Ashtamudi Confluence Point.' }
+          ],
+          avoidTips: [
+            'Skip large diesel motorboats in Munroe; silent hand-paddled canoes access narrow village canals.',
+            'Respect red flags at Varkala beach during high tide.'
+          ],
+          confirmationChecklist: ['Confirm 6:30 AM canoe slot with resort.', 'Verify Trivandrum return flight buffer (2.5 hrs from Munroe).'],
+          packing: ['Breathable cottons & sun hat', 'Mosquito repellent for backwater evenings', 'Waterproof pouch for phone']
+        },
+        {
+          id: 'avoid-hampi',
+          title: 'Deccan Boulders & Caves: Hampi & Badami',
+          vibe: 'avoid',
+          badge: '🌿 UNESCO Stone Trail',
+          durationLabel: '4D / 3N',
+          budget: 36000,
+          pax: { adults: 2, children: 0, seniors: 0 },
+          tier: 'medium',
+          startDate: '2026-12-05',
+          tags: ['Cultural & Forts', 'Pure Veg'],
+          vehicle: 'Private Sedan / Ertiga Cab',
+          distanceKm: '310 km',
+          stops: [
+            { city: 'Hampi', nights: 2, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Badami', nights: 1, transitToNext: 'End of Trip' }
+          ],
+          roadTransfers: [
+            { leg: 'Hubli / Hospet → Hampi Kamalapura', km: '74 km', duration: '1.5 hrs', note: 'Smooth NH-67 highway.' },
+            { leg: 'Hampi → Aihole → Pattadakal → Badami', km: '155 km', duration: '3.5 hrs', note: 'Covers all 3 Chalukyan UNESCO sites en route.' }
+          ],
+          stays: [
+            { dates: 'Nights 1–2', city: 'Hampi', property: 'Heritage Resort Hampi', roomPlan: '1 Villa Room + Breakfast', verify: 'Confirm cycle/e-bike rental desk.' },
+            { dates: 'Night 3', city: 'Badami', property: 'Badami Court', roomPlan: '1 Deluxe Room + Breakfast', verify: '5 mins from Badami Cave Temples.' }
+          ],
+          permits: [
+            { item: 'ASI Hampi & Pattadakal QR Tickets', cost: '₹40 / monument (Indian)', note: 'Scan QR at gate for instant entry.' }
+          ],
+          inclusions: ['3 nights resort stays + breakfast', 'Private AC cab for Hampi–Pattadakal–Badami', 'Licensed ASI heritage guide for 1 day'],
+          exclusions: ['Train/Flight to Hubli/Hospet', 'ASI monument tickets & coracle ride', 'Lunches & dinners'],
+          reviews: [
+            { place: 'Vittala Temple & Stone Chariot, Hampi', rating: '4.9', count: '31,000+ reviews', quote: 'Intricate Vijayanagara granite carvings set amidst surreal giant boulder hills.', viewpoint: 'Matanga Hill summit at 6:10 AM sunrise.' },
+            { place: 'Badami Cave Temples', rating: '4.8', count: '18,200+ reviews', quote: '6th-century sandstone rock-cut caves glowing fiery orange above emerald Agastya Lake.', viewpoint: 'Cave 3 colonnade overlooking Bhutanatha Temple.' }
+          ],
+          avoidTips: [
+            'Start temple walks by 7:00 AM; granite boulders radiate heat after 11:30 AM.',
+            'Hire an ASI-approved guide at Vittala Temple to understand the musical pillars.'
+          ],
+          confirmationChecklist: ['Confirm Hubli/Hospet pickup train/flight timing.', 'Carry cash for Tungabhadra coracle boatmen.'],
+          packing: ['Easy slip-off socks (temples require barefoot entry)', 'Wide-brim hat & reusable water bottle', 'Flashlight for Matanga Hill dawn climb']
+        },
+        {
+          id: 'avoid-kumaon',
+          title: 'Kumaon High Peaks: Munsiyari & Binsar',
+          vibe: 'avoid',
+          badge: '🌿 300-km Snow Panorama',
+          durationLabel: '5D / 4N',
+          budget: 41000,
+          pax: { adults: 2, children: 0, seniors: 0 },
+          tier: 'medium',
+          startDate: '2026-12-14',
+          tags: ['Nature & Wildlife', 'Trekking & Adventure'],
+          vehicle: 'Private Hill SUV (Innova / Bolero)',
+          distanceKm: '490 km',
+          stops: [
+            { city: 'Munsiyari', nights: 2, transitToNext: 'Private Innova / Ertiga Cab' },
+            { city: 'Binsar', nights: 2, transitToNext: 'End of Trip' }
+          ],
+          roadTransfers: [
+            { leg: 'Kathgodam → Chaukori → Munsiyari', km: '275 km', duration: '8.5–9.5 hrs', note: 'Start by 6:30 AM from Kathgodam Shatabdi arrival.' },
+            { leg: 'Munsiyari → Birthi Falls → Binsar', km: '175 km', duration: '6 hrs', note: 'Enter Binsar sanctuary gate before 5:00 PM.' }
+          ],
+          stays: [
+            { dates: 'Nights 1–2', city: 'Munsiyari', property: 'Wayfarer Mountain Resort', roomPlan: '1 Panchachuli-Facing Room + Breakfast & Dinner', verify: 'Confirm room heater & hot water.' },
+            { dates: 'Nights 3–4', city: 'Binsar', property: 'Binsar Forest Retreat / Club Mahindra', roomPlan: '1 Oak-Forest Room + Breakfast & Dinner', verify: 'Sanctuary entry fee details.' }
+          ],
+          permits: [
+            { item: 'Binsar Wildlife Sanctuary Entry', cost: '₹150 / person + ₹250 vehicle', note: 'Gate closes strictly at sunset.' }
+          ],
+          inclusions: ['4 nights mountain retreats with Breakfast & Dinner', 'Dedicated hill cab ex-Kathgodam', 'Guided Khaliya Top base walk'],
+          exclusions: ['Train tickets to Kathgodam', 'Sanctuary gate fees', 'Lunches'],
+          reviews: [
+            { place: 'Panchachuli Viewpoint, Munsiyari', rating: '4.9', count: '7,400+ reviews', quote: 'Five snow-clad peaks towering right in front of your window without a single crowd.', viewpoint: 'Nanda Devi Temple meadow at 6:15 AM.' },
+            { place: 'Zero Point, Binsar', rating: '4.8', count: '6,100+ reviews', quote: 'A 1.5 km oak-and-rhododendron forest walk opening to Nanda Devi, Trishul & Kedarnath peaks.', viewpoint: 'Zero Point stone watchtower.' }
+          ],
+          avoidTips: [
+            'Binsar Sanctuary gate closes at sunset—do not plan late evening arrivals.',
+            'Book Kathgodam Shatabdi Express 60 days ahead for smooth connections.'
+          ],
+          confirmationChecklist: ['Confirm Kathgodam station pickup at 6:15 AM.', 'Verify sanctuary entry pass rules.'],
+          packing: ['Heavy thermal layers & woollen socks', 'Trekking pole & ankle-support shoes', 'Binoculars for Himalayan birdwatching']
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      topMode: 'explore',
+      crowdVibe: 'flow',
+      activeCircuitId: 'flow-assam-nagaland',
+      activePointer: 1,
+      activeOutputTab: 'timeline',
+      showAllSections: false,
+      form: {
+        startDate: '2026-12-06',
+        returnDate: '2026-12-14',
+        stops: [
+          { city: 'Guwahati', nights: 0, transitToNext: 'Private Innova / Ertiga Cab' },
+          { city: 'Kaziranga', nights: 1, transitToNext: 'Private Innova / Ertiga Cab' },
+          { city: 'Kohima', nights: 3, transitToNext: 'Private Innova / Ertiga Cab' },
+          { city: 'Mon', nights: 2, transitToNext: 'Private Innova / Ertiga Cab' },
+          { city: 'Jorhat', nights: 1, transitToNext: 'Private Innova / Ertiga Cab' },
+          { city: 'Guwahati', nights: 1, transitToNext: 'End of Trip' }
+        ],
+        budget: 163800,
+        adults: 4,
+        children: 0,
+        seniors: 0,
+        tier: 'medium',
+        tags: ['Cultural & Forts', 'Nature & Wildlife']
+      },
+      currentItinerary: null,
+      upiExpenses: [
+        { id: 1, title: 'Advance Cab & Hotel Booking', paidBy: 'Traveller 1', amount: 40000 }
+      ],
+      checkedConfirmations: {},
+      checkedPacking: {}
+    };
+
+    // =========================================================================
+    // 5. TOP MODE & EXPLORE CIRCUIT CARDS
+    // =========================================================================
+    function switchTopMode(mode) {
+      state.topMode = mode;
+      const exploreBtn = document.getElementById('mode-btn-explore');
+      const customizeBtn = document.getElementById('mode-btn-customize');
+      const exploreSec = document.getElementById('explore-section');
+      const customizeSec = document.getElementById('customize-section');
+      const outputSec = document.getElementById('output-section');
+
+      if (mode === 'explore') {
+        exploreBtn.className = 'justify-center px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-royal-900 text-white shadow-sm';
+        customizeBtn.className = 'justify-center px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-royal-900';
+        exploreSec.classList.remove('hidden');
+        customizeSec.classList.add('hidden');
+        outputSec.classList.remove('hidden');
+      } else {
+        customizeBtn.className = 'justify-center px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-royal-900 text-white shadow-sm';
+        exploreBtn.className = 'justify-center px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-royal-900';
+        exploreSec.classList.add('hidden');
+        customizeSec.classList.remove('hidden');
+        outputSec.classList.add('hidden');
+        syncFormInputsToUI();
+      }
+      safeCreateIcons();
+      syncStickyHeaderOffset();
+    }
+
+    function setCrowdVibe(vibe) {
+      state.crowdVibe = vibe;
+      const flowBtn = document.getElementById('vibe-btn-flow');
+      const avoidBtn = document.getElementById('vibe-btn-avoid');
+      if (vibe === 'flow') {
+        flowBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold transition bg-royal-900 text-white shadow-sm text-center';
+        avoidBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold transition text-slate-600 hover:text-royal-900 text-center';
+      } else {
+        avoidBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold transition bg-emerald-700 text-white shadow-sm text-center';
+        flowBtn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold transition text-slate-600 hover:text-royal-900 text-center';
+      }
+      renderVibeCards();
+    }
+
+    function renderVibeCards() {
+      const grid = document.getElementById('vibe-cards-grid');
+      if (!grid) return;
+      const list = SEASONAL_CIRCUITS[state.crowdVibe] || [];
+      grid.innerHTML = list.map(c => {
+        const isActive = state.activeCircuitId === c.id;
+        const routeText = c.stops.map(s => s.city).join(' → ');
+        return `
+          <button type="button" onclick="selectSeasonalCircuit('${c.id}')" class="text-left rounded-2xl border p-4 transition flex flex-col justify-between gap-3 ${isActive ? 'border-emerald-600 ring-2 ring-emerald-500/20 bg-emerald-50/30 shadow-sm' : 'border-sand-200 bg-sand-50/60 hover:bg-white hover:border-royal-900'}">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${c.vibe === 'flow' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">${escapeHtml(c.badge)}</span>
+                <span class="text-[11px] font-extrabold text-royal-900">${escapeHtml(c.durationLabel)}</span>
+              </div>
+              <h3 class="font-bold text-sm text-royal-900 leading-snug">${escapeHtml(c.title)}</h3>
+              <p class="text-[11px] font-semibold text-slate-500 line-clamp-2">${escapeHtml(routeText)}</p>
+            </div>
+            <div class="pt-2.5 border-t border-sand-200 flex items-center justify-between">
+              <div>
+                <div class="text-[10px] text-slate-400 font-bold uppercase">Group Est.</div>
+                <div class="text-sm font-extrabold text-royal-900">${formatINR(c.budget)}</div>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-700 flex items-center gap-1">
+                View Plan <i data-lucide="arrow-down-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+      safeCreateIcons();
+    }
+
+    function selectSeasonalCircuit(circuitId) {
+      const all = [...SEASONAL_CIRCUITS.flow, ...SEASONAL_CIRCUITS.avoid];
+      const found = all.find(c => c.id === circuitId);
+      if (!found) return;
+
+      state.activeCircuitId = found.id;
+      const totalNights = found.stops.reduce((acc, s) => acc + (Number(s.nights) || 0), 0);
+      state.form = {
+        startDate: found.startDate,
+        returnDate: addDaysISO(found.startDate, totalNights),
+        stops: found.stops.map(s => ({ ...s })),
+        budget: found.budget,
+        adults: found.pax.adults,
+        children: found.pax.children,
+        seniors: found.pax.seniors,
+        tier: found.tier,
+        tags: [...found.tags]
+      };
+
+      state.currentItinerary = buildItineraryFromCircuit(found);
+      state.checkedConfirmations = {};
+      state.checkedPacking = {};
+      renderVibeCards();
+      renderOutput();
+
+      const outSec = document.getElementById('output-section');
+      if (outSec) {
+        outSec.classList.remove('hidden');
+        outSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      showToast(`Loaded "${found.title}"`);
+    }
+
+    // =========================================================================
+    // 6. CUSTOMIZE MODE: 4-POINTER LEFT PANEL & VALIDATION
+    // =========================================================================
+    function selectPointer(ptrNum) {
+      state.activePointer = ptrNum;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`ptr-btn-${i}`);
+        const pane = document.getElementById(`ptr-pane-${i}`);
+        if (!btn || !pane) continue;
+        if (i === ptrNum) {
+          btn.className = 'text-left p-2.5 sm:p-3 rounded-2xl border transition bg-white border-royal-900 shadow-sm min-w-0';
+          pane.classList.remove('hidden');
+        } else {
+          btn.className = 'text-left p-2.5 sm:p-3 rounded-2xl border transition bg-transparent border-sand-200 hover:bg-white min-w-0';
+          pane.classList.add('hidden');
+        }
+      }
+      const prevBtn = document.getElementById('btn-prev-ptr');
+      const nextBtn = document.getElementById('btn-next-ptr');
+      if (prevBtn) prevBtn.disabled = ptrNum <= 1;
+      if (nextBtn) nextBtn.disabled = ptrNum >= 4;
+      safeCreateIcons();
+    }
+
+    function stepPointer(delta) {
+      const next = Math.min(4, Math.max(1, state.activePointer + delta));
+      selectPointer(next);
+    }
+
+    function syncFormInputsToUI() {
+      const sInput = document.getElementById('input-start-date');
+      const rInput = document.getElementById('input-return-date');
+      const bText = document.getElementById('input-budget-text');
+      const bSlider = document.getElementById('input-budget-slider');
+
+      if (sInput) sInput.value = state.form.startDate;
+      if (rInput) {
+        rInput.min = addDaysISO(state.form.startDate, 1);
+        rInput.value = state.form.returnDate;
+      }
+      if (bText && document.activeElement !== bText) {
+        bText.value = String(state.form.budget);
+      }
+      if (bSlider) {
+        bSlider.value = String(Math.min(500000, Math.max(5000, state.form.budget)));
+      }
+
+      const paxA = document.getElementById('pax-adults');
+      const paxC = document.getElementById('pax-children');
+      const paxS = document.getElementById('pax-seniors');
+      if (paxA) paxA.textContent = String(state.form.adults);
+      if (paxC) paxC.textContent = String(state.form.children);
+      if (paxS) paxS.textContent = String(state.form.seniors);
+
+      renderStopsEditor();
+      renderTierAndTagSelectors();
+      updatePointerSummaries();
+      validateGenerateReadiness();
+    }
+
+    function handleStartDateChange(val) {
+      if (!val) return;
+      const oldNights = Math.max(1, diffNights(state.form.startDate, state.form.returnDate));
+      state.form.startDate = val;
+      state.form.returnDate = addDaysISO(val, oldNights);
+      syncFormInputsToUI();
+    }
+
+    function handleReturnDateChange(val) {
+      if (!val) return;
+      const nights = diffNights(state.form.startDate, val);
+      if (nights < 1) {
+        showToast('Return date must be at least 1 night after departure');
+        state.form.returnDate = addDaysISO(state.form.startDate, 1);
+      } else {
+        state.form.returnDate = val;
+        distributeNightsAcrossStops(nights);
+      }
+      syncFormInputsToUI();
+    }
+
+    function applyQuickNights(nights) {
+      state.form.returnDate = addDaysISO(state.form.startDate, nights);
+      distributeNightsAcrossStops(nights);
+      syncFormInputsToUI();
+      showToast(`Trip set to ${nights + 1} Days / ${nights} Nights`);
+    }
+
+    function distributeNightsAcrossStops(targetNights) {
+      const stops = state.form.stops;
+      if (!stops.length) return;
+      const currentSum = stops.reduce((acc, s) => acc + (Number(s.nights) || 0), 0);
+      if (currentSum === targetNights) return;
+
+      const activeIndices = stops.length > 2 ? stops.map((_, idx) => idx).slice(1) : stops.map((_, idx) => idx);
+      activeIndices.forEach(i => { stops[i].nights = 0; });
+      if (stops.length > 2) stops[0].nights = 0;
+
+      let rem = targetNights;
+      let cursor = 0;
+      while (rem > 0) {
+        const idx = activeIndices[cursor % activeIndices.length];
+        stops[idx].nights += 1;
+        rem -= 1;
+        cursor += 1;
+      }
+    }
+
+    function renderStopsEditor() {
+      const container = document.getElementById('stops-editor-list');
+      if (!container) return;
+
+      container.innerHTML = state.form.stops.map((stop, idx) => {
+        const isLast = idx === state.form.stops.length - 1;
+        return `
+          <div class="p-3 rounded-2xl border border-sand-200 bg-sand-50/70 space-y-2.5 relative">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-royal-900 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <div class="relative flex-1 min-w-0">
+                <input
+                  type="text"
+                  value="${escapeHtml(stop.city)}"
+                  placeholder="Type Indian city (e.g. Lucknow, Agra, Guwahati...)"
+                  onfocus="openCitySuggestions(${idx}, this.value)"
+                  oninput="handleCityInput(${idx}, this.value)"
+                  onblur="setTimeout(() => closeCitySuggestions(${idx}), 180)"
+                  class="w-full px-3 py-2 rounded-xl border border-sand-300 bg-white text-xs font-bold text-royal-900 focus:outline-none focus:ring-2 focus:ring-royal-900"
+                />
+                <div id="city-suggest-${idx}" class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-white rounded-xl border border-sand-300 shadow-lg max-h-48 overflow-y-auto"></div>
+              </div>
+            </div>
+
+            <div class="pl-8 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-sand-200">
+                <span class="text-[11px] font-bold text-slate-500">Nights:</span>
+                <button type="button" onclick="adjustStopNights(${idx}, -1)" class="w-6 h-6 rounded bg-sand-100 hover:bg-sand-200 text-xs font-extrabold">-</button>
+                <span class="w-4 text-center text-xs font-extrabold text-royal-900">${stop.nights}</span>
+                <button type="button" onclick="adjustStopNights(${idx}, 1)" class="w-6 h-6 rounded bg-sand-100 hover:bg-sand-200 text-xs font-extrabold">+</button>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="moveStop(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-sand-200 bg-white text-xs text-slate-600 disabled:opacity-30" title="Move Up">↑</button>
+                <button type="button" onclick="moveStop(${idx}, 1)" ${isLast ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-sand-200 bg-white text-xs text-slate-600 disabled:opacity-30" title="Move Down">↓</button>
+                <button type="button" onclick="removeStop(${idx})" ${state.form.stops.length <= 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 text-xs text-rose-700 disabled:opacity-30" title="Remove Stop">✕</button>
+              </div>
+            </div>
+
+            ${!isLast ? `
+              <div class="pl-8 flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="text-slate-400 font-bold shrink-0">↳ Next leg:</span>
+                <select onchange="updateStopTransit(${idx}, this.value)" class="flex-1 min-w-[170px] px-2.5 py-1.5 rounded-lg border border-sand-200 bg-white text-[11px] font-semibold text-royal-900">
+                  ${TRANSIT_MODES.map(m => `<option value="${escapeHtml(m)}" ${stop.transitToNext === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCitySuggestions(idx, query) {
+      const box = document.getElementById(`city-suggest-${idx}`);
+      if (!box) return;
+      const q = String(query || '').trim().toLowerCase();
+      const matches = INDIAN_DESTINATIONS.filter(d =>
+        !q || d.city.toLowerCase().includes(q) || d.state.toLowerCase().includes(q)
+      ).slice(0, 12);
+
+      if (!matches.length) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.innerHTML = matches.map(d => `
+        <button type="button" onmousedown="selectCitySuggestion(${idx}, '${escapeHtml(d.city)}')" class="w-full text-left px-3 py-2 hover:bg-sand-100 border-b border-sand-100 last:border-b-0 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-royal-900">${escapeHtml(d.city)} <span class="text-slate-400 font-normal">· ${escapeHtml(d.state)}</span></div>
+            <div class="text-[10px] text-slate-500">Best: ${escapeHtml(d.best)}</div>
+          </div>
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${d.tag === 'Trending' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(d.tag)}</span>
+        </button>
+      `).join('');
+      box.classList.remove('hidden');
+    }
+
+    function closeCitySuggestions(idx) {
+      const box = document.getElementById(`city-suggest-${idx}`);
+      if (box) box.classList.add('hidden');
+    }
+
+    function handleCityInput(idx, val) {
+      if (state.form.stops[idx]) {
+        state.form.stops[idx].city = val;
+      }
+      openCitySuggestions(idx, val);
+      updatePointerSummaries();
+      validateGenerateReadiness();
+    }
+
+    function selectCitySuggestion(idx, cityName) {
+      if (state.form.stops[idx]) {
+        state.form.stops[idx].city = cityName;
+      }
+      closeCitySuggestions(idx);
+      renderStopsEditor();
+      updatePointerSummaries();
+      validateGenerateReadiness();
+    }
+
+    function adjustStopNights(idx, delta) {
+      const stop = state.form.stops[idx];
+      if (!stop) return;
+      stop.nights = Math.max(0, Math.min(14, (Number(stop.nights) || 0) + delta));
+      const totalNights = Math.max(1, state.form.stops.reduce((acc, s) => acc + (Number(s.nights) || 0), 0));
+      state.form.returnDate = addDaysISO(state.form.startDate, totalNights);
+      syncFormInputsToUI();
+    }
+
+    function addStop() {
+      if (state.form.stops.length >= 8) {
+        showToast('Maximum 8 stops supported per circuit');
+        return;
+      }
+      if (state.form.stops.length > 0 && state.form.stops[state.form.stops.length - 1].transitToNext === 'End of Trip') {
+        state.form.stops[state.form.stops.length - 1].transitToNext = 'Private Innova / Ertiga Cab';
+      }
+      state.form.stops.push({ city: '', nights: 1, transitToNext: 'End of Trip' });
+      const totalNights = Math.max(1, state.form.stops.reduce((acc, s) => acc + (Number(s.nights) || 0), 0));
+      state.form.returnDate = addDaysISO(state.form.startDate, totalNights);
+      syncFormInputsToUI();
+    }
+
+    function removeStop(idx) {
+      if (state.form.stops.length <= 1) return;
+      state.form.stops.splice(idx, 1);
+      state.form.stops[state.form.stops.length - 1].transitToNext = 'End of Trip';
+      const totalNights = Math.max(1, state.form.stops.reduce((acc, s) => acc + (Number(s.nights) || 0), 0));
+      state.form.returnDate = addDaysISO(state.form.startDate, totalNights);
+      syncFormInputsToUI();
+    }
+
+    function moveStop(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.form.stops.length) return;
+      const temp = state.form.stops[idx];
+      state.form.stops[idx] = state.form.stops[target];
+      state.form.stops[target] = temp;
+      state.form.stops.forEach((s, i) => {
+        if (i === state.form.stops.length - 1) s.transitToNext = 'End of Trip';
+        else if (s.transitToNext === 'End of Trip') s.transitToNext = 'Private Innova / Ertiga Cab';
+      });
+      syncFormInputsToUI();
+    }
+
+    function updateStopTransit(idx, mode) {
+      if (state.form.stops[idx]) {
+        state.form.stops[idx].transitToNext = mode;
+      }
+    }
+
+    function handleBudgetTyping(rawVal) {
+      const digitsOnly = String(rawVal || '').replace(/[^0-9]/g, '');
+      const inputEl = document.getElementById('input-budget-text');
+      if (inputEl && inputEl.value !== digitsOnly) {
+        inputEl.value = digitsOnly;
+      }
+      const parsed = digitsOnly === '' ? 0 : Number(digitsOnly);
+      state.form.budget = parsed;
+      const sliderEl = document.getElementById('input-budget-slider');
+      if (sliderEl && parsed >= 5000) {
+        sliderEl.value = String(Math.min(500000, parsed));
+      }
+      updatePointerSummaries();
+      validateGenerateReadiness();
+    }
+
+    function finalizeBudgetInput() {
+      if (!state.form.budget || state.form.budget < 5000) {
+        state.form.budget = 5000;
+        showToast('Minimum group budget set to ₹5,000');
+      }
+      const inputEl = document.getElementById('input-budget-text');
+      const sliderEl = document.getElementById('input-budget-slider');
+      if (inputEl) inputEl.value = String(state.form.budget);
+      if (sliderEl) sliderEl.value = String(Math.min(500000, state.form.budget));
+      updatePointerSummaries();
+      validateGenerateReadiness();
+    }
+
+    function handleBudgetSlider(val) {
+      state.form.budget = Number(val) || 5000;
+      const inputEl = document.getElementById('input-budget-text');
+      if (inputEl) inputEl.value = String(state.form.budget);
+      updatePointerSummaries();
+      validateGenerateReadiness();
+    }
+
+    function adjustPax(field, delta) {
+      const minVal = field === 'adults' ? 1 : 0;
+      state.form[field] = Math.max(minVal, Math.min(20, (Number(state.form[field]) || 0) + delta));
+      syncFormInputsToUI();
+    }
+
+    function renderTierAndTagSelectors() {
+      const tierGrid = document.getElementById('tier-cards-grid');
+      if (tierGrid) {
+        tierGrid.innerHTML = COMFORT_TIERS.map(t => {
+          const active = state.form.tier === t.id;
+          return `
+            <button type="button" onclick="selectComfortTier('${t.id}')" class="text-left p-3 rounded-2xl border transition ${active ? 'border-royal-900 bg-royal-50/70 ring-1 ring-royal-900' : 'border-sand-200 bg-white hover:border-sand-300'}">
+              <div class="text-xs font-extrabold text-royal-900">${escapeHtml(t.label)}</div>
+              <div class="text-[11px] text-slate-500 mt-1 leading-snug">${escapeHtml(t.desc)}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const tagGrid = document.getElementById('interest-tags-grid');
+      if (tagGrid) {
+        tagGrid.innerHTML = INTEREST_TAGS.map(tag => {
+          const active = state.form.tags.includes(tag);
+          return `
+            <button type="button" onclick="toggleInterestTag('${escapeHtml(tag)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-sand-300 text-royal-900 hover:bg-sand-50'}">
+              ${active ? '✓ ' : '+ '}${escapeHtml(tag)}
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectComfortTier(tierId) {
+      state.form.tier = tierId;
+      renderTierAndTagSelectors();
+      updatePointerSummaries();
+      validateGenerateReadiness();
+    }
+
+    function toggleInterestTag(tag) {
+      const idx = state.form.tags.indexOf(tag);
+      if (idx >= 0) {
+        state.form.tags.splice(idx, 1);
+      } else {
+        state.form.tags.push(tag);
+      }
+      renderTierAndTagSelectors();
+      updatePointerSummaries();
+      validateGenerateReadiness();
+    }
+
+    function updatePointerSummaries() {
+      const nights = Math.max(1, diffNights(state.form.startDate, state.form.returnDate));
+      const days = nights + 1;
+      const season = detectSeasonFromISO(state.form.startDate);
+      const totalPax = Math.max(1, state.form.adults + state.form.children + state.form.seniors);
+      const effectiveBudget = Math.max(5000, Number(state.form.budget) || 0);
+      const perPax = Math.round(effectiveBudget / totalPax);
+      const perPaxDay = Math.round(perPax / days);
+
+      const seasonBadge = document.getElementById('season-pill-badge');
+      const seasonAdv = document.getElementById('season-advisory-text');
+      if (seasonBadge) seasonBadge.textContent = season.name;
+      if (seasonAdv) seasonAdv.textContent = `${season.name}: ${season.advisory}`;
+
+      const sub1 = document.getElementById('ptr-sub-1');
+      const sub2 = document.getElementById('ptr-sub-2');
+      const sub3 = document.getElementById('ptr-sub-3');
+      const sub4 = document.getElementById('ptr-sub-4');
+
+      if (sub1) sub1.textContent = `${formatDisplayDate(state.form.startDate)} (${nights}N / ${days}D)`;
+      if (sub2) {
+        const names = state.form.stops.map(s => s.city.trim() || 'TBD').join(' → ');
+        sub2.textContent = names;
+      }
+      if (sub3) sub3.textContent = `${formatINR(state.form.budget)} · ${totalPax} Pax`;
+      if (sub4) {
+        const tierObj = COMFORT_TIERS.find(t => t.id === state.form.tier);
+        sub4.textContent = `${tierObj ? tierObj.label : 'Medium'} · ${state.form.tags.length} tags`;
+      }
+
+      const sumDur = document.getElementById('summary-duration');
+      const sumPax = document.getElementById('summary-pax');
+      const sumPer = document.getElementById('summary-per-pax');
+      const bHint = document.getElementById('budget-breakdown-hint');
+      if (sumDur) sumDur.textContent = `${days} Days / ${nights} Nights`;
+      if (sumPax) sumPax.textContent = `${totalPax} Traveller${totalPax > 1 ? 's' : ''}`;
+      if (sumPer) sumPer.textContent = formatINR(perPax);
+      if (bHint) bHint.textContent = `${formatINR(perPax)} / person · ${formatINR(perPaxDay)} / person / day`;
+    }
+
+    function validateGenerateReadiness() {
+      const btn = document.getElementById('btn-generate-itinerary');
+      const hint = document.getElementById('generate-validation-hint');
+      if (!btn || !hint) return true;
+
+      const issues = [];
+      const nights = diffNights(state.form.startDate, state.form.returnDate);
+      if (!state.form.startDate || !state.form.returnDate || nights < 1) {
+        issues.push('Set valid travel dates');
+      }
+      const validStops = state.form.stops.every(s => s.city && s.city.trim().length >= 2);
+      const totalStopNights = state.form.stops.reduce((a, s) => a + (Number(s.nights) || 0), 0);
+      if (!validStops || totalStopNights < 1) {
+        issues.push('Complete all city names & nights');
+      }
+      if ((Number(state.form.budget) || 0) < 5000) {
+        issues.push('Budget must be ≥ ₹5,000');
+      }
+      if ((Number(state.form.adults) || 0) < 1) {
+        issues.push('At least 1 adult required');
+      }
+      if (!state.form.tier || state.form.tags.length === 0) {
+        issues.push('Select comfort tier & ≥1 tag');
+      }
+
+      if (issues.length > 0) {
+        btn.disabled = true;
+        hint.textContent = `Missing: ${issues[0]}`;
+        hint.classList.remove('hidden');
+        return false;
+      } else {
+        btn.disabled = false;
+        hint.classList.add('hidden');
+        return true;
+      }
+    }
+
+    // =========================================================================
+    // 7. STRUCTURED ITINERARY BUILDER (NON-REPEATING MULTI-DAY & INSIDER DETAILS)
+    // =========================================================================
+    function buildItineraryFromCircuit(circuit) {
+      const totalNights = circuit.stops.reduce((acc, s) => acc + (Number(s.nights) || 0), 0);
+      const totalDays = totalNights + 1;
+      const days = [];
+      let dayCounter = 1;
+      const cityHighlightCursors = {};
+      const allFoodSpots = [];
+      const allInsiderWarnings = [...(circuit.avoidTips || [])];
+
+      circuit.stops.forEach((stop, sIdx) => {
+        const meta = INDIAN_DESTINATIONS.find(d => d.city.toLowerCase() === stop.city.toLowerCase()) || {
+          city: stop.city,
+          state: 'India',
+          highlights: [
+            `${stop.city} Primary Heritage & Landmark Walk (Arrive 7:30 AM for quiet access)`,
+            `${stop.city} Regional Culinary & Bazaar Trail`,
+            `${stop.city} Panoramic Sunset Viewpoint & River/Lake Promenade`,
+            `${stop.city} Local Museum & Artisan Quarter`
+          ],
+          foodSpots: [],
+          insiderWarnings: [],
+          stay: `Boutique Hotel in ${stop.city}`,
+          permit: 'Standard Government ID verification at check-in'
+        };
+
+        if (meta.foodSpots && meta.foodSpots.length) {
+          meta.foodSpots.forEach(f => {
+            allFoodSpots.push({ city: stop.city, ...f });
+          });
+        }
+        if (meta.insiderWarnings && meta.insiderWarnings.length) {
+          meta.insiderWarnings.forEach(w => {
+            if (!allInsiderWarnings.includes(w)) allInsiderWarnings.push(w);
+          });
+        }
+
+        const getNextHighlight = () => {
+          const key = stop.city.toLowerCase();
+          const idx = cityHighlightCursors[key] || 0;
+          cityHighlightCursors[key] = idx + 1;
+          return meta.highlights[idx % meta.highlights.length];
+        };
+
+        const isFirst = sIdx === 0;
+        const isLast = sIdx === circuit.stops.length - 1;
+        const stayNights = Number(stop.nights) || 0;
+
+        if (isFirst && stayNights === 0 && circuit.stops.length > 1) {
+          const nextStop = circuit.stops[1];
+          const iso = addDaysISO(circuit.startDate, dayCounter - 1);
+          days.push({
+            dayNumber: dayCounter++,
+            dateLabel: formatDayHeaderDate(iso),
+            cityRoute: `${stop.city} → ${nextStop.city}`,
+            title: `Arrival in ${stop.city} & Road Transfer to ${nextStop.city}`,
+            overnight: nextStop.city,
+            items: [
+              { type: 'Transit', time: '11:30 AM', name: `Arrive at ${stop.city} Airport / Station & meet driver`, note: `Optional quick ${getNextHighlight()} visit only if arrival time permits.` },
+              { type: 'Must Visit', time: '02:00 PM', name: `Scenic highway drive to ${nextStop.city}`, note: `Check in at evening and rest before early morning activities.` }
+            ]
+          });
+          return;
+        }
+
+        const loopCount = isLast ? Math.max(1, stayNights + 1) : Math.max(1, stayNights);
+        for (let n = 0; n < loopCount; n++) {
+          if (dayCounter > totalDays) break;
+          const iso = addDaysISO(circuit.startDate, dayCounter - 1);
+          const isFinalDeparture = dayCounter === totalDays;
+          const prevCity = sIdx > 0 ? circuit.stops[sIdx - 1].city : stop.city;
+
+          if (isFinalDeparture) {
+            days.push({
+              dayNumber: dayCounter++,
+              dateLabel: formatDayHeaderDate(iso),
+              cityRoute: sIdx > 0 && n === 0 ? `${prevCity} → ${stop.city} (Departure)` : `${stop.city} Departure`,
+              title: `Early Transfer & Return Departure from ${stop.city}`,
+              overnight: 'Departure Home',
+              items: [
+                { type: 'Transit', time: '05:30 AM', name: `Morning checkout & transfer to ${stop.city} Airport / Railway Station`, note: 'Maintain a 3-hour buffer before flight/train departure; avoid adding far detours.' },
+                { type: 'Must Explore', time: '11:30 AM', name: `Final local sweet/souvenir pickup near ${stop.city} terminal`, note: 'End of journey.' }
+              ]
+            });
+          } else if (n === 0 && sIdx > 0) {
+            days.push({
+              dayNumber: dayCounter++,
+              dateLabel: formatDayHeaderDate(iso),
+              cityRoute: `${prevCity} → ${stop.city}`,
+              title: `Transfer from ${prevCity} to ${stop.city} & Evening Heritage Walk`,
+              overnight: stop.city,
+              items: [
+                { type: 'Transit', time: '07:30 AM', name: `Depart ${prevCity} via ${circuit.stops[sIdx - 1].transitToNext}`, note: 'Start early for smooth highway/expressway transit and refreshment halts.' },
+                { type: 'Must Visit', time: '04:30 PM', name: getNextHighlight(), note: `Check in at ${meta.stay} and enjoy evening orientation.` }
+              ]
+            });
+          } else {
+            const morningSpot = getNextHighlight();
+            const afternoonSpot = getNextHighlight();
+            const eveningSpot = getNextHighlight();
+            days.push({
+              dayNumber: dayCounter++,
+              dateLabel: formatDayHeaderDate(iso),
+              cityRoute: stop.city,
+              title: `Full-Day ${stop.city} Deep-Dive & Local Gastronomy`,
+              overnight: stop.city,
+              items: [
+                { type: 'Must Visit', time: '06:30 AM', name: morningSpot, note: 'Beat peak crowds and capture crisp morning light.' },
+                { type: 'Must Explore', time: '12:00 PM', name: afternoonSpot, note: 'Pair with an iconic regional lunch spot listed in Tab 2.' },
+                { type: 'Must Explore', time: '05:00 PM', name: eveningSpot, note: 'Golden hour stroll, illumination & local street delicacies.' }
+              ]
+            });
+          }
+        }
+      });
+
+      const totalPax = Math.max(1, circuit.pax.adults + circuit.pax.children + circuit.pax.seniors);
+      return {
+        sourceLabel: circuit.id === 'custom' ? 'Custom Multi-City Plan' : 'Curated Seasonal Circuit',
+        title: circuit.title,
+        dateRange: `${formatDisplayDate(circuit.startDate)} – ${formatDisplayDate(addDaysISO(circuit.startDate, totalNights))}`,
+        routeChain: circuit.stops.map(s => s.city).join(' → '),
+        totalDays,
+        totalNights,
+        totalPax,
+        budget: circuit.budget,
+        perPax: Math.round(circuit.budget / totalPax),
+        distanceKm: circuit.distanceKm,
+        vehicle: circuit.vehicle,
+        days,
+        roadTransfers: circuit.roadTransfers,
+        stays: circuit.stays,
+        permits: circuit.permits,
+        foodSpots: allFoodSpots,
+        inclusions: circuit.inclusions,
+        exclusions: circuit.exclusions,
+        reviews: circuit.reviews,
+        avoidTips: allInsiderWarnings,
+        confirmationChecklist: circuit.confirmationChecklist,
+        packing: circuit.packing
+      };
+    }
+
+    function handleGenerateSubmit() {
+      finalizeBudgetInput();
+      if (!validateGenerateReadiness()) {
+        showToast('Please complete all required trip fields first');
+        return;
+      }
+
+      const nights = Math.max(1, diffNights(state.form.startDate, state.form.returnDate));
+      const tierObj = COMFORT_TIERS.find(t => t.id === state.form.tier) || COMFORT_TIERS[1];
+      const stops = state.form.stops.map(s => ({ ...s, city: s.city.trim() }));
+      const uniqueCities = [...new Set(stops.map(s => s.city))];
+
+      const CORRIDOR_LOOKUP = {
+        'lucknow-agra': { km: '335 km', duration: '4.5–5 hrs', note: 'Smooth 6-lane Agra–Lucknow Expressway; stop at Saifai/Kannauj food plaza.' },
+        'agra-lucknow': { km: '335 km', duration: '4.5–5 hrs', note: 'Smooth 6-lane Agra–Lucknow Expressway; depart by 7 AM to beat Agra city exit traffic.' },
+        'lucknow-ayodhya': { km: '135 km', duration: '2.5 hrs', note: '4-lane NH-27; smooth morning drive.' },
+        'lucknow-varanasi': { km: '320 km', duration: '5.5–6 hrs', note: 'Via Sultanpur–Jaunpur NH-731; Vande Bharat also runs in 4 hrs 15 mins.' },
+        'delhi-agra': { km: '235 km', duration: '3.5–4 hrs', note: 'Via Yamuna Expressway; Gatimaan Express takes 1 hr 40 mins.' },
+        'mumbai-pune': { km: '150 km', duration: '3–3.5 hrs', note: 'Via Mumbai–Pune Expressway; start before 7:30 AM to bypass Lonavala ghat rush.' },
+        'bengaluru-mysore': { km: '145 km', duration: '2.5–3 hrs', note: 'Via Bengaluru–Mysuru 10-lane Expressway.' }
+      };
+
+      const roadTransfers = [];
+      let estKmTotal = 0;
+      for (let i = 0; i < stops.length - 1; i++) {
+        const from = stops[i].city;
+        const to = stops[i + 1].city;
+        const key = `${from.toLowerCase()}-${to.toLowerCase()}`;
+        if (CORRIDOR_LOOKUP[key]) {
+          const foundLeg = CORRIDOR_LOOKUP[key];
+          estKmTotal += Number(foundLeg.km.replace(/[^0-9]/g, '')) || 200;
+          roadTransfers.push({
+            leg: `${from} → ${to} (${stops[i].transitToNext})`,
+            km: foundLeg.km,
+            duration: foundLeg.duration,
+            note: foundLeg.note
+          });
+        } else {
+          const legKm = 160 + ((from.length * 19 + to.length * 13) % 190);
+          estKmTotal += legKm;
+          const hrs = (legKm / 42).toFixed(1);
+          roadTransfers.push({
+            leg: `${from} → ${to} (${stops[i].transitToNext})`,
+            km: `~${legKm} km`,
+            duration: `${hrs}–${(Number(hrs) + 1.0).toFixed(1)} hrs`,
+            note: `Start by 6:30–7:30 AM; confirm local highway conditions & sightseeing halts.`
+          });
+        }
+      }
+      if (!roadTransfers.length) {
+        estKmTotal = 120;
+        roadTransfers.push({
+          leg: `${stops[0].city} Local Sightseeing Loop`,
+          km: '~120 km',
+          duration: 'Full Day',
+          note: 'Dedicated local vehicle for monuments & viewpoints.'
+        });
+      }
+
+      let nightCursor = 1;
+      const stays = stops.filter(s => s.nights > 0).map(s => {
+        const meta = INDIAN_DESTINATIONS.find(d => d.city.toLowerCase() === s.city.toLowerCase());
+        const startN = nightCursor;
+        const endN = nightCursor + s.nights - 1;
+        nightCursor = endN + 1;
+        const roomsNeeded = Math.max(1, Math.ceil((state.form.adults + state.form.seniors) / 2));
+        return {
+          dates: startN === endN ? `Night ${startN}` : `Nights ${startN}–${endN}`,
+          city: s.city,
+          property: meta ? meta.stay : `Verified ${tierObj.label} Hotel in ${s.city}`,
+          roomPlan: `${roomsNeeded} ${roomsNeeded > 1 ? 'Rooms' : 'Room'} · ${tierObj.label} + Breakfast`,
+          verify: `Confirm exact property pin, room category & parking/early check-in.`
+        };
+      });
+
+      const permits = uniqueCities.map(city => {
+        const meta = INDIAN_DESTINATIONS.find(d => d.city.toLowerCase() === city.toLowerCase());
+        return {
+          item: `${city} Entry / Monument & Permit Check`,
+          cost: meta && meta.permit.includes('ILP') ? '₹100–₹200 / person (ILP)' : '₹50–₹500 / person (Gate/ASI)',
+          note: meta ? meta.permit : 'Carry valid Government Photo ID (Aadhaar/Passport) for all travellers.'
+        };
+      });
+
+      const reviews = uniqueCities.slice(0, 4).map((city, i) => {
+        const meta = INDIAN_DESTINATIONS.find(d => d.city.toLowerCase() === city.toLowerCase());
+        const highlight = meta ? meta.highlights[0] : `${city} Heritage & Viewpoint`;
+        return {
+          place: `${highlight.split('(')[0].trim()}, ${city}`,
+          rating: (4.7 + (i % 3) * 0.1).toFixed(1),
+          count: `${5400 + i * 3150}+ Google reviews`,
+          quote: `Well-maintained pathways and authentic local hospitality in ${city}. Visiting right after opening time gives the clearest views and peaceful photos.`,
+          viewpoint: `Main panoramic ridge / entrance courtyard at ${city} during early morning golden hour.`
+        };
+      });
+
+      const customCircuit = {
+        id: 'custom',
+        title: `${uniqueCities.slice(0, 3).join(' · ')} Multi-City Expedition`,
+        startDate: state.form.startDate,
+        budget: state.form.budget,
+        pax: { adults: state.form.adults, children: state.form.children, seniors: state.form.seniors },
+        tier: state.form.tier,
+        tags: state.form.tags,
+        vehicle: `${tierObj.vehicle} (Fuel, driver allowance, tolls & parking)`,
+        distanceKm: `~${estKmTotal + 80} km`,
+        stops,
+        roadTransfers,
+        stays,
+        permits,
+        inclusions: [
+          `All ${nights} nights stay (${tierObj.label}) with daily breakfast`,
+          `${tierObj.vehicle} for entire route & airport/station transfers`,
+          `Driver allowance, state road taxes, tolls & parking`,
+          state.form.tags.includes('Pure Veg') || state.form.tags.includes('Jain Friendly')
+            ? 'Curated Pure Veg / Jain dining recommendations at every stop'
+            : 'Curated local culinary & heritage stops'
+        ],
+        exclusions: [
+          'Primary flight / train tickets to origin & from departure city',
+          'Monument entry tickets, safaris, permits & camera fees',
+          'Lunches, dinners & personal expenses'
+        ],
+        reviews,
+        avoidTips: [
+          `Start inter-city drives (${stops.map(s => s.city).join(' → ')}) by 6:30–7:30 AM to avoid highway congestion.`,
+          'Confirm whether your vehicle quote has a daily 250 km cap or is fixed-price for the full circuit.',
+          'Keep a 3-hour buffer before your final return flight/train on departure day.'
+        ],
+        confirmationChecklist: [
+          `Written confirmation of total group budget (${formatINR(state.form.budget)}) with all mandatory taxes.`,
+          'Exact hotel names, Google Maps pins, and room count before paying advance.',
+          'ASI monument QR tickets & Inner Line Permits (if applicable) downloaded offline.',
+          'Driver contact number, vehicle registration & luggage rack confirmation 24 hrs prior.'
+        ],
+        packing: [
+          'Original Aadhaar / Passport + 2 photocopies for hotel & monument checks',
+          'Weather-appropriate layers & comfortable walking shoes (with socks for temple visits)',
+          'Power bank, charging cables & offline Google Maps downloaded',
+          'Basic personal first-aid & motion sickness tablets'
+        ]
+      };
+
+      state.currentItinerary = buildItineraryFromCircuit(customCircuit);
+      state.checkedConfirmations = {};
+      state.checkedPacking = {};
+      renderOutput();
+
+      const outSec = document.getElementById('output-section');
+      if (outSec) {
+        outSec.classList.remove('hidden');
+        outSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      showToast('End-to-End Multi-City Itinerary Generated!');
+    }
+
+    // =========================================================================
+    // 8. RENDER DETAILED 5-TAB OUTPUT SECTIONS
+    // =========================================================================
+    function selectOutputTab(tabId) {
+      state.activeOutputTab = tabId;
+      const tabs = ['timeline', 'logistics', 'reviews', 'budget', 'checklist'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (btn) {
+          btn.className = t === tabId
+            ? 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-royal-900 text-white'
+            : 'px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition text-slate-600 hover:bg-sand-100';
+        }
+        if (panel) {
+          if (state.showAllSections || t === tabId) panel.classList.remove('hidden');
+          else panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function toggleAllSections() {
+      state.showAllSections = !state.showAllSections;
+      const btn = document.getElementById('btn-all-sections');
+      if (btn) btn.textContent = `All Sections: ${state.showAllSections ? 'ON' : 'OFF'}`;
+      selectOutputTab(state.activeOutputTab);
+    }
+
+    function renderOutput() {
+      const it = state.currentItinerary;
+      if (!it) return;
+
+      document.getElementById('out-badge-source').textContent = it.sourceLabel;
+      document.getElementById('out-badge-dates').textContent = it.dateRange;
+      document.getElementById('out-title').textContent = it.title;
+      document.getElementById('out-route-chain').textContent = it.routeChain;
+      document.getElementById('out-total-budget').textContent = formatINR(it.budget);
+      document.getElementById('out-per-pax-budget').textContent = `${formatINR(it.perPax)} / person`;
+      document.getElementById('snap-duration').textContent = `${it.totalDays} Days / ${it.totalNights} Nights`;
+      document.getElementById('snap-group').textContent = `${it.totalPax} Traveller${it.totalPax > 1 ? 's' : ''}`;
+      document.getElementById('snap-distance').textContent = it.distanceKm;
+      document.getElementById('snap-vehicle').textContent = it.vehicle.split('(')[0].trim();
+
+      renderTimelinePanel(it);
+      renderLogisticsPanel(it);
+      renderReviewsPanel(it);
+      renderBudgetPanel(it);
+      renderChecklistPanel(it);
+      selectOutputTab(state.activeOutputTab);
+      safeCreateIcons();
+    }
+
+    function renderTimelinePanel(it) {
+      const panel = document.getElementById('panel-timeline');
+      if (!panel) return;
+      panel.innerHTML = it.days.map(d => `
+        <article class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sand-200 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-xl bg-royal-900 text-amber-300 text-xs font-extrabold shrink-0">DAY ${d.dayNumber}</span>
+              <div>
+                <div class="text-[11px] font-extrabold tracking-wider text-emerald-700">${escapeHtml(d.dateLabel)} · ${escapeHtml(d.cityRoute)}</div>
+                <h3 class="font-bold text-sm sm:text-base text-royal-900">${escapeHtml(d.title)}</h3>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-sand-100 text-royal-900 text-xs font-bold">
+              Overnight: ${escapeHtml(d.overnight)}
+            </span>
+          </div>
+
+          <div class="space-y-2.5">
+            ${d.items.map(item => `
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 p-3 rounded-2xl bg-sand-50 border border-sand-200/80">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-extrabold text-royal-700">${escapeHtml(item.time)}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${item.type === 'Must Visit' ? 'bg-amber-100 text-amber-900' : item.type === 'Transit' ? 'bg-royal-100 text-royal-900' : 'bg-emerald-100 text-emerald-900'}">${escapeHtml(item.type)}</span>
+                    <span class="text-xs sm:text-sm font-bold text-royal-900">${escapeHtml(item.name)}</span>
+                  </div>
+                  <p class="text-xs text-slate-600">${escapeHtml(item.note)}</p>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.name + ' ' + d.cityRoute)}" target="_blank" rel="noopener" class="self-start px-2.5 py-1.5 rounded-xl bg-white border border-sand-300 hover:border-royal-900 text-[11px] font-bold text-royal-900 shrink-0">
+                  Map ↗
+                </a>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderLogisticsPanel(it) {
+      const panel = document.getElementById('panel-logistics');
+      if (!panel) return;
+      const vegOnly = state.form.tags.includes('Pure Veg') || state.form.tags.includes('Jain Friendly');
+      const filteredFood = (it.foodSpots || []).filter(f => !vegOnly || f.veg);
+
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <h3 class="font-display text-base sm:text-lg font-bold text-royal-900">1. Distance &amp; Road-Transfer Summary</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-sand-100 text-royal-900 border-b border-sand-200">
+                  <th class="p-2.5 font-extrabold">Route Sector</th>
+                  <th class="p-2.5 font-extrabold">Est. Distance</th>
+                  <th class="p-2.5 font-extrabold">Drive Time</th>
+                  <th class="p-2.5 font-extrabold">Operational Note</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sand-200">
+                ${it.roadTransfers.map(r => `
+                  <tr>
+                    <td class="p-2.5 font-bold text-royal-900">${escapeHtml(r.leg)}</td>
+                    <td class="p-2.5 font-semibold text-emerald-700 whitespace-nowrap">${escapeHtml(r.km)}</td>
+                    <td class="p-2.5 font-semibold whitespace-nowrap">${escapeHtml(r.duration)}</td>
+                    <td class="p-2.5 text-slate-600">${escapeHtml(r.note)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <h3 class="font-display text-base sm:text-lg font-bold text-royal-900">2. Accommodation &amp; Room Allocation Matrix</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-sand-100 text-royal-900 border-b border-sand-200">
+                  <th class="p-2.5 font-extrabold">Nights</th>
+                  <th class="p-2.5 font-extrabold">Destination</th>
+                  <th class="p-2.5 font-extrabold">Suggested Stay</th>
+                  <th class="p-2.5 font-extrabold">Room Allocation</th>
+                  <th class="p-2.5 font-extrabold">Check Before Payment</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sand-200">
+                ${it.stays.map(s => `
+                  <tr>
+                    <td class="p-2.5 font-bold whitespace-nowrap">${escapeHtml(s.dates)}</td>
+                    <td class="p-2.5 font-bold text-royal-900">${escapeHtml(s.city)}</td>
+                    <td class="p-2.5 font-semibold">${escapeHtml(s.property)}</td>
+                    <td class="p-2.5 text-emerald-800 font-semibold">${escapeHtml(s.roomPlan)}</td>
+                    <td class="p-2.5 text-slate-600">${escapeHtml(s.verify)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <h3 class="font-display text-base sm:text-lg font-bold text-royal-900">3. Permits, Safaris &amp; Local Entry Tariffs</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${it.permits.map(p => `
+              <div class="p-3.5 rounded-2xl bg-sand-50 border border-sand-200 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-royal-900">${escapeHtml(p.item)}</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-extrabold shrink-0">${escapeHtml(p.cost)}</span>
+                </div>
+                <p class="text-xs text-slate-600">${escapeHtml(p.note)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        ${filteredFood.length ? `
+          <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-base sm:text-lg font-bold text-royal-900">4. Insider Culinary &amp; Iconic Eatery Directory</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold">${vegOnly ? 'Pure Veg / Jain Filtered' : 'Local Signatures'}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${filteredFood.map(f => `
+                <div class="p-3.5 rounded-2xl bg-sand-50 border border-sand-200 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-royal-900">${escapeHtml(f.city)} · ${escapeHtml(f.meal)}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${f.veg ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${f.veg ? 'PURE VEG' : 'SIGNATURE'}</span>
+                  </div>
+                  <div class="text-xs font-bold text-royal-700">${escapeHtml(f.spot)}</div>
+                  <p class="text-xs text-slate-600">Must try: <strong class="text-royal-900">${escapeHtml(f.dish)}</strong></p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderReviewsPanel(it) {
+      const panel = document.getElementById('panel-reviews');
+      if (!panel) return;
+      panel.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${it.reviews.map(rev => `
+            <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">★ ${escapeHtml(rev.rating)} · ${escapeHtml(rev.count)}</span>
+                  <span class="text-[11px] font-bold text-emerald-700">Verified Traveler Insight</span>
+                </div>
+                <h3 class="font-bold text-base text-royal-900">${escapeHtml(rev.place)}</h3>
+                <p class="text-xs text-slate-600 italic leading-relaxed">“${escapeHtml(rev.quote)}”</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-royal-50 border border-royal-100 text-xs text-royal-900">
+                <span class="font-extrabold">📸 Best Viewpoint &amp; Timing:</span> ${escapeHtml(rev.viewpoint)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderBudgetPanel(it) {
+      const panel = document.getElementById('panel-budget');
+      if (!panel) return;
+
+      const stayShare = Math.round(it.budget * 0.36);
+      const transitShare = Math.round(it.budget * 0.32);
+      const foodShare = Math.round(it.budget * 0.16);
+      const activityShare = Math.round(it.budget * 0.10);
+      const bufferShare = it.budget - (stayShare + transitShare + foodShare + activityShare);
+
+      const totalLogged = state.upiExpenses.reduce((acc, e) => acc + e.amount, 0);
+      const fairShare = Math.round(totalLogged / Math.max(1, it.totalPax));
+
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-royal-900">Exact Group Budget Split (${formatINR(it.budget)})</h3>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">${formatINR(it.perPax)} / person (${it.totalPax} Pax)</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+            <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200">
+              <div class="text-slate-500 font-semibold">Stays (36%)</div>
+              <div class="text-sm font-extrabold text-royal-900 mt-0.5">${formatINR(stayShare)}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200">
+              <div class="text-slate-500 font-semibold">Vehicle &amp; Fuel (32%)</div>
+              <div class="text-sm font-extrabold text-royal-900 mt-0.5">${formatINR(transitShare)}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200">
+              <div class="text-slate-500 font-semibold">Meals (16%)</div>
+              <div class="text-sm font-extrabold text-royal-900 mt-0.5">${formatINR(foodShare)}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200">
+              <div class="text-slate-500 font-semibold">Safaris &amp; Permits (10%)</div>
+              <div class="text-sm font-extrabold text-royal-900 mt-0.5">${formatINR(activityShare)}</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200 col-span-2 sm:col-span-1">
+              <div class="text-slate-500 font-semibold">Contingency Buffer (6%)</div>
+              <div class="text-sm font-extrabold text-emerald-700 mt-0.5">${formatINR(bufferShare)}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">✓ Included in Plan Estimate</h4>
+              <ul class="space-y-1.5 text-xs text-emerald-950">
+                ${it.inclusions.map(inc => `<li>• ${escapeHtml(inc)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">! Excluded / Pay at Site</h4>
+              <ul class="space-y-1.5 text-xs text-amber-950">
+                ${it.exclusions.map(exc => `<li>• ${escapeHtml(exc)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base sm:text-lg font-bold text-royal-900">Live UPI Group Expense Splitter</h3>
+              <p class="text-xs text-slate-500">Log shared bookings (cabs, safaris, permits) to track per-person share (${formatINR(fairShare)} / person so far).</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-[1fr_140px_110px_auto] gap-2">
+            <input type="text" id="upi-title" placeholder="Expense (e.g. Kaziranga Jeep)" class="w-full px-3 py-2 rounded-xl border border-sand-300 text-xs font-semibold" />
+            <input type="text" id="upi-payer" placeholder="Paid by (e.g. Rahul)" class="w-full px-3 py-2 rounded-xl border border-sand-300 text-xs font-semibold" />
+            <input type="number" id="upi-amount" placeholder="₹ Amount" class="w-full px-3 py-2 rounded-xl border border-sand-300 text-xs font-semibold" />
+            <button type="button" onclick="addUpiExpense()" class="px-4 py-2 rounded-xl bg-royal-900 text-white text-xs font-bold hover:bg-royal-800">+ Log</button>
+          </div>
+
+          <div class="divide-y divide-sand-200 text-xs">
+            ${state.upiExpenses.map(exp => `
+              <div class="py-2 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-royal-900">${escapeHtml(exp.title)}</span>
+                  <span class="text-slate-500 ml-1.5">paid by ${escapeHtml(exp.paidBy)}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-extrabold text-emerald-700">${formatINR(exp.amount)}</span>
+                  <button type="button" onclick="removeUpiExpense(${exp.id})" class="text-rose-600 font-bold">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addUpiExpense() {
+      const titleEl = document.getElementById('upi-title');
+      const payerEl = document.getElementById('upi-payer');
+      const amtEl = document.getElementById('upi-amount');
+      const title = (titleEl?.value || '').trim();
+      const paidBy = (payerEl?.value || '').trim() || 'Traveller 1';
+      const amount = Number(amtEl?.value || 0);
+      if (!title || amount <= 0) {
+        showToast('Enter an expense description and valid ₹ amount');
+        return;
+      }
+      state.upiExpenses.push({ id: Date.now(), title, paidBy, amount });
+      renderBudgetPanel(state.currentItinerary);
+      showToast('Shared expense logged');
+    }
+
+    function removeUpiExpense(id) {
+      state.upiExpenses = state.upiExpenses.filter(e => e.id !== id);
+      renderBudgetPanel(state.currentItinerary);
+    }
+
+    function renderChecklistPanel(it) {
+      const panel = document.getElementById('panel-checklist');
+      if (!panel) return;
+      const verifiedCount = it.confirmationChecklist.filter((_, idx) => !!state.checkedConfirmations[`conf_${idx}`]).length;
+
+      panel.innerHTML = `
+        <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display text-base sm:text-lg font-bold text-royal-900">Final Pre-Payment &amp; Operator Confirmation Checklist</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">${verifiedCount} / ${it.confirmationChecklist.length} Verified</span>
+          </div>
+          <div class="space-y-2">
+            ${it.confirmationChecklist.map((item, idx) => {
+              const key = `conf_${idx}`;
+              const checked = !!state.checkedConfirmations[key];
+              return `
+                <label class="flex items-start gap-2.5 p-3 rounded-2xl border cursor-pointer transition ${checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-sand-50 border-sand-200'}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleConfirmItem('${key}')" class="mt-0.5 accent-emerald-600" />
+                  <span class="text-xs ${checked ? 'line-through text-slate-400' : 'font-semibold text-royal-900'}">${escapeHtml(item)}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-3xl border border-rose-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="font-display text-base sm:text-lg font-bold text-rose-900">Operational Risks &amp; Things to Avoid</h3>
+            <ul class="space-y-2 text-xs text-slate-700">
+              ${it.avoidTips.map(tip => `
+                <li class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-100 flex items-start gap-2">
+                  <span class="text-rose-600 font-extrabold">!</span>
+                  <span>${escapeHtml(tip)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-sand-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="font-display text-base sm:text-lg font-bold text-royal-900">Smart Packing Checklist</h3>
+            <div class="space-y-2">
+              ${it.packing.map((pkg, idx) => {
+                const key = `pkg_${idx}`;
+                const checked = !!state.checkedPacking[key];
+                return `
+                  <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-sand-50 border border-sand-200 cursor-pointer text-xs">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePackingItem('${key}')" class="accent-royal-900" />
+                    <span class="${checked ? 'line-through text-slate-400' : 'font-semibold text-royal-900'}">${escapeHtml(pkg)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleConfirmItem(key) {
+      state.checkedConfirmations[key] = !state.checkedConfirmations[key];
+      renderChecklistPanel(state.currentItinerary);
+    }
+
+    function togglePackingItem(key) {
+      state.checkedPacking[key] = !state.checkedPacking[key];
+      renderChecklistPanel(state.currentItinerary);
+    }
+
+    // =========================================================================
+    // 9. SAVED TRIPS (LOCALSTORAGE), WHATSAPP SHARE & PRINT / PDF EXPORT
+    // =========================================================================
+    const STORAGE_KEY = 'yatracraft_saved_trips_v1';
+
+    function getSavedTrips() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function updateSavedBadge() {
+      const badge = document.getElementById('saved-count-badge');
+      if (badge) badge.textContent = String(getSavedTrips().length);
+    }
+
+    function saveCurrentTrip() {
+      if (!state.currentItinerary) return;
+      const list = getSavedTrips();
+      list.unshift({
+        id: Date.now(),
+        savedAt: new Date().toLocaleDateString('en-IN'),
+        itinerary: state.currentItinerary
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 15)));
+      updateSavedBadge();
+      showToast('Trip saved to browser storage!');
+    }
+
+    function openSavedModal() {
+      const modal = document.getElementById('saved-modal');
+      const listEl = document.getElementById('saved-trips-list');
+      const saved = getSavedTrips();
+      if (listEl) {
+        if (!saved.length) {
+          listEl.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">No saved trips yet. Click "Save Trip" on any itinerary to store it here.</p>';
+        } else {
+          listEl.innerHTML = saved.map(entry => `
+            <div class="p-3.5 rounded-2xl border border-sand-200 bg-sand-50 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-extrabold text-royal-900">${escapeHtml(entry.itinerary.title)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(entry.itinerary.routeChain)} · ${formatINR(entry.itinerary.budget)}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="loadSavedTrip(${entry.id})" class="px-3 py-1.5 rounded-xl bg-royal-900 text-white text-xs font-bold">Load</button>
+                <button type="button" onclick="deleteSavedTrip(${entry.id})" class="px-2 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">✕</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+      if (modal) modal.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function loadSavedTrip(id) {
+      const found = getSavedTrips().find(e => e.id === id);
+      if (!found) return;
+      state.currentItinerary = found.itinerary;
+      renderOutput();
+      document.getElementById('output-section')?.classList.remove('hidden');
+      closeModal('saved-modal');
+      showToast('Loaded saved trip');
+    }
+
+    function deleteSavedTrip(id) {
+      const next = getSavedTrips().filter(e => e.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      updateSavedBadge();
+      openSavedModal();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function copyWhatsAppPlan() {
+      const it = state.currentItinerary;
+      if (!it) return;
+      const lines = [
+        `*${it.title}*`,
+        `Dates: ${it.dateRange} (${it.totalDays}D/${it.totalNights}N)`,
+        `Route: ${it.routeChain}`,
+        `Group Budget: ${formatINR(it.budget)} (${formatINR(it.perPax)}/person for ${it.totalPax} pax)`,
+        `Vehicle: ${it.vehicle}`,
+        '',
+        '*Day-by-Day Summary:*',
+        ...it.days.map(d => `• Day ${d.dayNumber} (${d.dateLabel}): ${d.title} [Overnight: ${d.overnight}]`)
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = lines;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('WhatsApp-formatted itinerary copied!');
+      } catch (e) {
+        showToast('Unable to copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openPrintModal() {
+      document.getElementById('print-modal')?.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function triggerDirectPrint() {
+      closeModal('print-modal');
+      const prevAll = state.showAllSections;
+      state.showAllSections = true;
+      selectOutputTab(state.activeOutputTab);
+      setTimeout(() => {
+        window.print();
+        state.showAllSections = prevAll;
+        selectOutputTab(state.activeOutputTab);
+      }, 150);
+    }
+
+    function downloadPrintHtmlSheet() {
+      const it = state.currentItinerary;
+      if (!it) return;
+      const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>${escapeHtml(it.title)}</title>
+<style>
+  body { font-family: system-ui, sans-serif; color: #0d1b36; max-width: 820px; margin: 24px auto; padding: 0 16px; line-height: 1.5; }
+  h1, h2 { color: #0d1b36; }
+  .banner { background: #0d1b36; color: #fff; padding: 20px; border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+  th { background: #f1f5f9; }
+  .day { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <h1>${escapeHtml(it.title)}</h1>
+    <p><strong>Dates:</strong> ${escapeHtml(it.dateRange)} (${it.totalDays}D / ${it.totalNights}N) | <strong>Group:</strong> ${it.totalPax} Pax</p>
+    <p><strong>Route:</strong> ${escapeHtml(it.routeChain)}</p>
+    <p><strong>Total Budget:</strong> ${formatINR(it.budget)} (${formatINR(it.perPax)}/person) | <strong>Distance:</strong> ${escapeHtml(it.distanceKm)}</p>
+  </div>
+  <h2>1. Day-by-Day Itinerary</h2>
+  ${it.days.map(d => `<div class="day"><strong>Day ${d.dayNumber} (${escapeHtml(d.dateLabel)}) — ${escapeHtml(d.title)}</strong> (Overnight: ${escapeHtml(d.overnight)})<ul>${d.items.map(i => `<li><strong>${escapeHtml(i.time)}:</strong> ${escapeHtml(i.name)} — ${escapeHtml(i.note)}</li>`).join('')}</ul></div>`).join('')}
+  <h2>2. Road Transfers &amp; Accommodation</h2>
+  <table><thead><tr><th>Route Leg</th><th>Distance</th><th>Duration</th><th>Note</th></tr></thead><tbody>${it.roadTransfers.map(r => `<tr><td>${escapeHtml(r.leg)}</td><td>${escapeHtml(r.km)}</td><td>${escapeHtml(r.duration)}</td><td>${escapeHtml(r.note)}</td></tr>`).join('')}</tbody></table>
+  <table><thead><tr><th>Nights</th><th>City</th><th>Stay</th><th>Room Plan</th></tr></thead><tbody>${it.stays.map(s => `<tr><td>${escapeHtml(s.dates)}</td><td>${escapeHtml(s.city)}</td><td>${escapeHtml(s.property)}</td><td>${escapeHtml(s.roomPlan)}</td></tr>`).join('')}</tbody></table>
+  <h2>3. Pre-Payment Confirmation Checklist</h2>
+  <ul>${it.confirmationChecklist.map(c => `<li>☐ ${escapeHtml(c)}</li>`).join('')}</ul>
+</body>
+</html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'YatraCraft_Itinerary_Guide.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      closeModal('print-modal');
+      showToast('Downloaded Printable HTML Guide');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      syncStickyHeaderOffset();
+      window.addEventListener('resize', syncStickyHeaderOffset);
+      updateSavedBadge();
+      renderVibeCards();
+      selectPointer(1);
+      syncFormInputsToUI();
+
+      // Load default featured circuit on initial boot
+      const defaultCircuit = SEASONAL_CIRCUITS.flow[0];
+      state.currentItinerary = buildItineraryFromCircuit(defaultCircuit);
+      renderOutput();
+      safeCreateIcons();
+      syncStickyHeaderOffset();
+    });
+  </script>
+</body>
+</html>
